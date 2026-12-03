@@ -1,1 +1,17 @@
+
+# Referencias de los cursos
 **/references/
+
+# Entornos virtuales
+**/.venv/
+
+# Variables de entorno y credenciales
+**/.env
+**/.env.*
+
+# Caché de Python
+**/__pycache__/
+*.py[cod]
+
+# Datos locales de ADK
+**/.adk/
