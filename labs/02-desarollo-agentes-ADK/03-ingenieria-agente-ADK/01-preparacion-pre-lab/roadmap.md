@@ -17,6 +17,9 @@ La preparación se organiza en cinco etapas. La prioridad es comprender cómo se
 - [x] `output_key` y plantillas `{key}`.
 - [x] Pydantic y `output_schema`.
 - [x] Configuración de modelos, planners y parámetros.
+- [x] Conceptos de herramientas predefinidas de ADK y su incorporación mediante `tools`.
+- [x] Fundamentos de grounding y diferencia entre conocimiento del modelo e información externa.
+- [x] Criterios para decidir cuándo una consulta requiere información actualizada.
 
 ### Necesita práctica o ampliación
 
@@ -24,10 +27,10 @@ La preparación se organiza en cinco etapas. La prioridad es comprender cómo se
 - [ ] Usar un esquema Pydantic dentro de un agente ejecutable.
 - [ ] Leer resultados estructurados y comprobarlos.
 - [ ] Configurar la autenticación de Google Cloud para ADK.
+- [ ] Integrar y probar Google Search en el entorno de Google Cloud.
 
 ### Todavía no estudiado en profundidad
 
-- [ ] Herramienta `google_search` y grounding.
 - [ ] Jerarquía y coordinación de agentes.
 - [ ] `SequentialAgent` y orden de ejecución.
 - [ ] Transferencias entre agentes: `disallow_transfer_to_parent` y `disallow_transfer_to_peers`.
@@ -38,31 +41,63 @@ La preparación se organiza en cinco etapas. La prioridad es comprender cómo se
 
 ### Etapa 1 — Herramientas: Google Search
 
-**Estado:**: 
-- [ ] *Pendiente* · `Prioridad alta`
+**Estado:**
+
+- [x] Conceptos, configuración y comportamiento básico.
+- [ ] Integración funcional y búsqueda real en Google Cloud.
 
 **Objetivo:** conseguir que un agente consulte información externa y utilice los resultados para responder.
 
 **Material principal:** [Google Search Tool para ADK](https://adk.dev/integrations/google-search/).
 
-**Conceptos que vamos a estudiar:**
+**Conceptos estudiados:**
 
 - Qué es una herramienta predefinida de ADK.
 - Cómo importar `google_search`.
 - Cómo incorporarla mediante `tools`.
 - Qué significa grounding.
 - Cómo distinguir una respuesta basada en una búsqueda real de una respuesta generada con el conocimiento previo del modelo.
+- Diferencia entre tener una herramienta disponible, decidir utilizarla y ejecutar su invocación.
+- Responsabilidad de `instruction` frente a `tools`.
 
-**Ejercicio en VS Code:** crear un agente explorador de viajes, habilitar Google Search y probar consultas sobre eventos y destinos.
+**Práctica realizada en VS Code:**
+
+Se creó un agente explorador de viajes con `gemini-3.5-flash-lite` y una instrucción especializada para planificar viajes.
+
+Se probaron dos escenarios:
+
+1. Una consulta general sobre un viaje de cinco días a Tokio.
+2. Una consulta sobre el precio actual de una habitación de hotel en Shinjuku.
+
+**Resultados observados:**
+
+- El agente pudo generar un itinerario utilizando conocimiento general.
+- Reconoció que no tenía acceso a información actualizada y evitó inventar precios.
+- La instrucción permitió establecer límites y criterios de comportamiento para el agente.
+
+**Limitación encontrada:**
+
+La integración de `google_search` no pudo probarse en Google AI Studio porque la cuota gratuita de grounding para Gemini 3+ figuraba como `0 / 0` en el proyecto utilizado. Al intentar invocar la herramienta se obtuvo un error `429 RESOURCE_EXHAUSTED`.
+
+Por este motivo, se dejó temporalmente comentada su configuración:
+
+```python
+# from google.adk.tools import google_search
+# tools=[google_search],
+```
+
+Esto no significa que el modelo sea incompatible con la herramienta. La integración queda pendiente de validación en el entorno de Google Cloud utilizado por GSP540.
 
 **Resultado esperado:** un agente que realmente busca y fundamenta sus respuestas.
 
-**Relación con GSP540:** prepara las tareas 2 y 3. La documentación indica que `google_search` es compatible con modelos Gemini y que tiene restricciones específicas para combinarla con otras herramientas.
+**Relación con GSP540:** prepara las tareas 2 y 3. La integración real se validará al utilizar Agent Platform y la configuración del laboratorio.
 
 ### Etapa 2 — Salidas estructuradas y restricciones de transferencia
 
-**Estado:** 
-- [ ] *Concepto conocido* · `Falta integrar`
+**Estado:**
+
+- [ ] Concepto conocido.
+- [ ] Falta integrar y practicar.
 
 **Objetivo:** construir el agente `geo_validator`.
 
@@ -93,8 +128,9 @@ La documentación de ADK define ambas restricciones como controles sobre la tran
 
 ### Etapa 3 — Arquitectura multiagente y ejecución secuencial
 
-**Estado:** 
-- [ ] *Pendiente* · `Prioridad alta`
+**Estado:**
+
+- [ ] Pendiente · Prioridad alta.
 
 Este es el bloque conceptual más importante que queda por estudiar.
 
@@ -141,8 +177,9 @@ llm_auditor (agente principal)
 
 ### Etapa 4 — Entorno de Google Cloud y ejecución del proyecto
 
-**Estado:** 
-- [ ] *Procedimiento nuevo* · `Conceptos parcialmente conocidos`
+**Estado:**
+
+- [ ] Procedimiento nuevo · Conceptos parcialmente conocidos.
 
 No es un tema tan grande, pero tenemos que familiarizarnos con el entorno exacto del laboratorio.
 
@@ -175,7 +212,7 @@ Antes de iniciar el laboratorio cronometrado, deberíamos poder realizar lo sigu
 
 ## 3. Orden de trabajo
 
-1. Google Search y grounding.
+1. Google Search y grounding — conceptos y comportamiento estudiados; falta validar la búsqueda real en Cloud.
 2. Salidas estructuradas y restricciones de transferencia.
 3. Arquitectura multiagente y ejecución secuencial.
 4. Entorno de Google Cloud.
