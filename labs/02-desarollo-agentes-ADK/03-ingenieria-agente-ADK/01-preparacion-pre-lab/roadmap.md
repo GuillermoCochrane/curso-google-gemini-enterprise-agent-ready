@@ -26,6 +26,7 @@ La preparación se organiza en cinco etapas. La prioridad es comprender cómo se
 - [x] Transferencia de control entre agentes.
 - [x] Intercambio de resultados mediante el estado y `output_key`.
 - [x] Configuración de restricciones de transferencia.
+- [x] Inspección de los destinos de transferencia permitidos según las restricciones, utilizando ADK 2.15.1.
 
 ### Necesita práctica o ampliación
 
@@ -33,7 +34,7 @@ La preparación se organiza en cinco etapas. La prioridad es comprender cómo se
 - [x] Usar un esquema Pydantic dentro de un agente ejecutable.
 - [x] Observar la salida estructurada y comprobar que cumple el esquema.
 - [ ] Inspeccionar desde un script Python el estado de sesión y el valor almacenado por `output_key` (práctica complementaria, no bloqueante).
-- [ ] Probar explícitamente un intento de transferencia prohibida y observar el comportamiento del framework.
+- [ ] Consolidar la diferencia entre delegación del padre, transferencia explícita de un subagente y retorno del control al padre.
 - [ ] Configurar la autenticación de Google Cloud para ADK.
 - [ ] Integrar y probar Google Search en el entorno de Google Cloud.
 - [ ] Implementar el flujo específico de crítica y revisión utilizado por el laboratorio.
@@ -141,8 +142,8 @@ feat: implementar agente de extracción de capitales con salida estructurada
 - [x] Delegación dinámica observada.
 - [x] Ejecución secuencial implementada y comparada.
 - [x] Intercambio de resultados mediante `output_key` practicado.
-- [x] Restricciones de transferencia configuradas y probadas en el flujo normal.
-- [ ] Prueba negativa explícita de transferencias prohibidas.
+- [x] Restricciones de transferencia configuradas y destinos permitidos inspeccionados.
+- [ ] Consolidar la diferencia entre transferencia explícita y retorno del control al padre.
 - [ ] Ejercicio integrador con agentes de crítica y revisión.
 
 **Objetivo:** comprender cómo se organizan y colaboran los agentes, cómo se transfiere el control de ejecución y qué diferencias existen entre delegación dinámica y ejecución secuencial.
@@ -164,6 +165,7 @@ feat: implementar agente de extracción de capitales con salida estructurada
 7. Qué diferencia existe entre delegación dinámica y ejecución secuencial.
 8. Cómo funciona `SequentialAgent` como patrón de ejecución secuencial determinística.
 9. Cómo se aplican las restricciones de transferencia una vez entendida la jerarquía.
+10. Cómo ADK calcula los destinos permitidos para cada agente según esas restricciones.
 
 **Aclaración sobre herramientas y subagentes:**
 
@@ -186,15 +188,43 @@ geo_assistant
 
 Ambos subagentes tienen sus propios esquemas Pydantic. El agente principal tiene acceso a los dos mediante `sub_agents`.
 
-Se probaron tres consultas:
+Se probaron cuatro consultas:
 
-| Consulta | Respuesta observada | Comportamiento |
+| Consulta | Agente que respondió | Comportamiento |
 |---|---|---|
-| ¿Cuál es la capital de Japón? | `country_agent` | Delegación al subagente correspondiente. |
-| ¿Cuál es la población de Japón? | `geography_agent` | Delegación al otro subagente. |
-| Dame información general sobre Japón. | `geo_assistant` | El padre resuelve directamente la consulta. |
+| Capital de Japón | `country_agent` | Delegación al subagente correspondiente. |
+| Población y superficie de Japón | `geography_agent` | Delegación al otro subagente. |
+| Capital de Alemania | `country_agent` | Nueva delegación al subagente correspondiente. |
+| Idioma de Alemania | `geo_assistant` | El padre resuelve directamente la consulta. |
+
+**Resultados observados:**
+
+- `country_agent` devolvió los datos estructurados de Japón y Alemania.
+- `geography_agent` devolvió población y superficie de Japón.
+- `geo_assistant` respondió directamente que el idioma oficial de Alemania es el alemán.
+- No apareció nuevamente el problema de reutilización de datos de un turno anterior.
 
 **Resultado:** se comprobó que el agente principal puede seleccionar un subagente según la solicitud o responder por sí mismo, sin ejecutar necesariamente todos los agentes disponibles.
+
+**Aclaración sobre el estado temporal:**
+
+En la implementación jerárquica actual, `country_agent` utiliza:
+
+```python
+output_key="temp:country_info"
+```
+
+Y `geography_agent` tiene disponible la plantilla:
+
+```python
+{temp:country_info?}
+```
+
+El prefijo `temp:` se incorporó para evitar reutilizar información obsoleta de consultas anteriores.
+
+La última prueba de población y superficie de Japón no demuestra por sí sola que `geography_agent` haya consumido ese valor, porque la consulta ya incluía el nombre del país. Por lo tanto, no se considera todavía una comprobación del intercambio entre estos dos agentes dentro de la arquitectura jerárquica activa.
+
+El intercambio de información mediante `output_key` sí se había practicado previamente con el pipeline secuencial.
 
 **Ejecución secuencial:**
 
@@ -221,11 +251,23 @@ Se comprobó que:
 
 **Resultado:** se comprobó el intercambio de resultados mediante el estado y se observó la diferencia entre una delegación decidida por un LLM y un flujo secuencial determinístico.
 
+**Aclaración sobre la implementación actual:**
+
+En el archivo de trabajo se conserva el bloque `SequentialAgent` comentado para mantener esa alternativa disponible. La arquitectura activa sigue siendo la jerárquica, con `root_agent` apuntando a `geo_assistant`.
+
+No se debe interpretar el bloque comentado como un error ni como una parte pendiente de implementación.
+
 **Transferencia de control:**
 
 Se estudió la diferencia entre entregar información y transferir el control de ejecución.
 
-La transferencia permite que otro agente asuma la tarea delegada. No significa simplemente pasarle un dato ni equivale a que un agente termine normalmente su ejecución.
+La transferencia explícita permite que un agente entregue el control a otro mediante la herramienta `transfer_to_agent`. No significa simplemente pasarle un dato ni equivale a que un agente termine normalmente su ejecución.
+
+Hay que distinguir tres comportamientos:
+
+- **Delegación del padre:** el agente principal selecciona un subagente y le entrega la tarea.
+- **Transferencia explícita del subagente:** el agente que está trabajando llama a `transfer_to_agent` para entregar el control a otro agente habilitado.
+- **Finalización y retorno:** un subagente termina su ejecución y devuelve el resultado al flujo que lo invocó. Esto no significa necesariamente que haya llamado explícitamente a `transfer_to_agent`.
 
 La analogía con Express permitió distinguir entre:
 
@@ -243,11 +285,55 @@ Se incorporaron estas propiedades a los dos subagentes:
 | `disallow_transfer_to_parent=True` | Impide que el agente transfiera explícitamente el control a su agente padre. |
 | `disallow_transfer_to_peers=True` | Impide que transfiera explícitamente el control a agentes hermanos. |
 
-Se comprobó que estas restricciones no impiden que el padre invoque a los subagentes ni que estos completen sus tareas y devuelvan resultados.
+Hay una particularidad importante en `disallow_transfer_to_parent=True`: la documentación de ADK indica que también impide que ese agente continúe respondiendo directamente al usuario y que el control vuelve al padre en el siguiente turno. No debe interpretarse como una prohibición de que el padre invoque al subagente.
 
-Es importante distinguir entre restringir una transferencia explícita y finalizar normalmente la ejecución de un subagente. Las restricciones no equivalen a impedir toda devolución de resultados.
+Estas restricciones regulan las transferencias que puede iniciar el agente hijo. No impiden que el padre seleccione e invoque a ese hijo mediante su propia jerarquía `sub_agents`.
 
-**Prueba pendiente:** provocar una situación en la que un subagente intente transferir explícitamente el control a su padre o a un hermano y comprobar cómo responde ADK. Hasta ahora validamos el funcionamiento normal de la jerarquía con las restricciones configuradas, no el rechazo de un intento prohibido.
+**Comprobación realizada en ADK 2.15.1:**
+
+Se investigó cómo el framework determina los destinos disponibles para cada agente.
+
+La función interna `_get_transfer_targets()` calcula los destinos habilitados según la jerarquía y los flags configurados. Después, ADK utiliza esa lista para construir la herramienta `TransferToAgentTool`.
+
+Esta herramienta restringe el parámetro `agent_name` a los nombres permitidos mediante un `enum`. Cuando un agente no tiene destinos habilitados, el procesador de transferencias no incorpora esa herramienta a la solicitud del modelo.
+
+Esto significa que el mecanismo normal de ADK no consiste en esperar un intento de transferencia prohibida y rechazarlo posteriormente. Primero determina qué destinos están habilitados y limita las opciones disponibles para el agente.
+
+**Configuración utilizada:**
+
+| Agente | `disallow_transfer_to_parent` | `disallow_transfer_to_peers` |
+|---|---|---|
+| `country_agent` | `False` | `True` |
+| `geography_agent` | `True` | `True` |
+
+Se ejecutó un pequeño script de diagnóstico con `python agent.py`, utilizando temporalmente la función interna `_get_transfer_targets()`.
+
+La salida obtenida fue:
+
+```text
+country_agent: ['geo_assistant']
+geography_agent: []
+```
+
+**Interpretación:**
+
+- `country_agent` tiene permitido transferir explícitamente el control a `geo_assistant`, pero no a su hermano `geography_agent`.
+- `geography_agent` no tiene destinos habilitados para una transferencia explícita.
+- El hecho de que `geography_agent` no tenga destinos de transferencia no impide que el padre lo invoque ni significa que no pueda completar una tarea y devolver su resultado.
+
+**Resultado:** se comprobó qué destinos habilita ADK para cada subagente según la configuración de restricciones.
+
+**Corrección del experimento originalmente previsto:**
+
+La prueba inicial buscaba provocar un intento de transferencia prohibida y observar cómo ADK lo rechazaba.
+
+Ese experimento no representa el funcionamiento normal del mecanismo: ADK excluye los destinos prohibidos de las opciones de transferencia que presenta al modelo. Por eso, insistir mediante instrucciones para que el LLM intente una transferencia prohibida no era una forma fiable de comprobar la restricción.
+
+La comprobación realizada mediante `_get_transfer_targets()` fue una inspección de diagnóstico, no una ejecución de un intento inválido ni una observación de un rechazo.
+
+El bloque de diagnóstico se eliminó de la implementación definitiva, porque utiliza una función interna de ADK y no forma parte de la lógica de nuestra aplicación.
+
+**Estado de aprendizaje:** la configuración y los destinos habilitados ya están comprobados. Queda consolidar conceptualmente la diferencia entre delegación del padre, transferencia explícita del subagente y retorno del control al padre.
 
 **Ejercicio integrador pendiente:**
 
@@ -319,9 +405,9 @@ Antes de iniciar el laboratorio cronometrado, deberíamos poder realizar lo sigu
 | CLI | Responde usando `adk run`. |
 | Verificador | Devuelve un objeto JSON válido con la capital. |
 | Jerarquía | Reconocemos padre, subagentes y responsabilidades. |
-| Delegación | Comprendemos cuándo se transfiere el control y cómo se comparten resultados. |
+| Delegación | Comprendemos cuándo el padre decide delegar y cómo se comparten resultados. |
 | Secuenciación | Distinguimos la delegación dinámica de un flujo secuencial determinístico. |
-| Restricciones | Comprendemos qué transferencias se impiden y comprobamos su comportamiento. |
+| Restricciones | Podemos interpretar los flags y explicar qué destinos de transferencia habilita ADK para cada agente. |
 | Auditor | Ejecuta el flujo de crítica y revisión que requiere el laboratorio. |
 | Entorno | Sabemos configurar y ejecutar el proyecto de Cloud Shell. |
 
@@ -331,7 +417,7 @@ Antes de iniciar el laboratorio cronometrado, deberíamos poder realizar lo sigu
 
 1. Google Search y grounding — conceptos y comportamiento básico completados; falta validar la búsqueda real en Google Cloud.
 2. Salidas estructuradas — agente `capital_extractor` implementado y commit realizado.
-3. Arquitectura multiagente — fundamentos, jerarquía, delegación dinámica, transferencia de control, intercambio de estado, ejecución secuencial y configuración de restricciones practicados. Pendientes: prueba negativa de transferencias y ejercicio integrador de crítica y revisión.
+3. Arquitectura multiagente — fundamentos, jerarquía, delegación dinámica, ejecución secuencial, intercambio de estado y configuración de restricciones practicados. Se inspeccionaron los destinos permitidos por ADK 2.15.1. Pendientes: consolidar la comprensión de las transferencias y completar el ejercicio integrador de crítica y revisión.
 4. Entorno de Google Cloud — configurar y comprobar autenticación, dependencias y ejecución.
 5. Ensayo general — integrar los componentes y practicar el flujo completo.
 6. Laboratorio GSP540.
@@ -346,6 +432,14 @@ El PDF de materiales relacionados recomienda revisar estos recursos para prepara
 - [Herramienta de Búsqueda de Google para ADK](https://adk.dev/integrations/google-search/).
 - [Estructuración de datos con ADK](https://adk.dev/agents/llm-agents/#structuring-data-input_schema-output_schema-output_key).
 - [Agentes secuenciales](https://adk.dev/agents/workflow-agents/sequential-agents/).
+
+### Código fuente de ADK 2.15.1
+
+Estos archivos se incorporan como referencia puntual para entender el comportamiento de las restricciones de transferencia en la versión utilizada durante la práctica:
+
+- [`_agent_transfer.py`](https://github.com/google/adk-python/blob/v2.15.1/src/google/adk/flows/llm_flows/extensions/_agent_transfer.py) — cálculo de destinos permitidos y construcción de la herramienta de transferencia.
+- [`transfer_to_agent_tool.py`](https://github.com/google/adk-python/blob/v2.15.1/src/google/adk/tools/transfer_to_agent_tool.py) — definición de `TransferToAgentTool` y restricción de destinos mediante `enum`.
+- [`llm_agent.py`](https://github.com/google/adk-python/blob/v2.15.1/src/google/adk/agents/llm_agent.py) — propiedades de transferencia, `output_schema` y `output_key`.
 
 ### Cursos, labs e instructivos
 
