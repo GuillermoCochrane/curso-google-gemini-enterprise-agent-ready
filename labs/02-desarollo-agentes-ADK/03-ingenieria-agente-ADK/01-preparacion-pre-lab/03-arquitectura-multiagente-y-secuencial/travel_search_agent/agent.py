@@ -28,7 +28,7 @@ class GeographyOutput(BaseModel):
 country_agent = Agent(
     name="country_agent",
     model="gemini-3.5-flash-lite",
-    description="Proporciona información sobre países y sus capitales.",
+    description="Responde exclusivamente consultas sobre la capital de un país. No proporciona datos de población, superficie ni idioma.",
     instruction="""
     Identifica el país solicitado y proporciona su capital.
 
@@ -36,8 +36,8 @@ country_agent = Agent(
     el esquema de salida configurado.
     """,
     output_schema=CountryOutput,
-    output_key="country_info",
-    disallow_transfer_to_parent=True,
+    output_key="temp:country_info",
+    disallow_transfer_to_parent=False,
     disallow_transfer_to_peers=True
 )
 
@@ -51,9 +51,15 @@ geography_agent = Agent(
     model="gemini-3.5-flash-lite",
     description="Proporciona población y superficie territorial de países.",
     instruction="""
-    Utiliza la información obtenida por el agente anterior:
+    Identifica el país solicitado.
 
-    {country_info}
+    Si está disponible, utiliza la información obtenida
+    por el agente anterior:
+
+    {temp:country_info?}
+
+    Si no está disponible, identifica el país directamente
+    a partir de la consulta actual.
 
     Proporciona la población aproximada y superficie territorial
     del país en kilómetros cuadrados.
@@ -92,10 +98,18 @@ root_agent = Agent(
     model="gemini-3.5-flash-lite",
     description="Asistente de información geográfica que coordina subagentes.",
     instruction="""
-    Analiza la consulta del usuario.
-    Si solicita información sobre capitales, utiliza country_agent.
-    Si solicita población o superficie, utiliza geography_agent.
-    Si puede responder directamente, hazlo sin delegar.
+    Analiza la consulta actual e identifica qué información solicita el usuario.
+
+    - Si solicita la capital de un país, utiliza country_agent.
+    - Si solicita población o superficie territorial, utiliza geography_agent.
+    - Si solicita el idioma oficial u otro dato que no cubren los subagentes,
+    responde directamente si puedes hacerlo con confianza.
+
+    No utilices resultados almacenados de turnos anteriores
+    para responder preguntas sobre otros países o datos diferentes.
+
+    No consideres completa una respuesta que solo cubre
+    una parte de la información solicitada.
     """,
     sub_agents=[country_agent, geography_agent]
 )
