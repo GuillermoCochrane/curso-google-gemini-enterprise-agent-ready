@@ -36,7 +36,9 @@ country_agent = Agent(
     el esquema de salida configurado.
     """,
     output_schema=CountryOutput,
-    output_key="country_info"
+    output_key="country_info",
+    disallow_transfer_to_parent=True,
+    disallow_transfer_to_peers=True
 )
 
 
@@ -59,7 +61,9 @@ geography_agent = Agent(
     Devuelve únicamente los datos solicitados mediante
     el esquema de salida configurado.
     """,
-    output_schema=GeographyOutput
+    output_schema=GeographyOutput,
+    disallow_transfer_to_parent=True,
+    disallow_transfer_to_peers=True
 )
 
 
@@ -67,18 +71,31 @@ geography_agent = Agent(
 # 4. Pipeline secuencial
 # ==========================================
 
-geo_pipeline = SequentialAgent(
-    name="geo_pipeline",
-    description="Obtiene información geográfica mediante dos agentes secuenciales.",
-    sub_agents=[
-        country_agent,
-        geography_agent
-    ]
-)
+# geo_pipeline = SequentialAgent(
+#     name="geo_pipeline",
+#     description="Obtiene información geográfica mediante dos agentes secuenciales.",
+#     sub_agents=[
+#         country_agent,
+#         geography_agent
+#     ]
+# )
 
 
 # ==========================================
 # 5. Agente raíz
 # ==========================================
 
-root_agent = geo_pipeline
+# root_agent = geo_pipeline
+
+root_agent = Agent(
+    name="geo_assistant",
+    model="gemini-3.5-flash-lite",
+    description="Asistente de información geográfica que coordina subagentes.",
+    instruction="""
+    Analiza la consulta del usuario.
+    Si solicita información sobre capitales, utiliza country_agent.
+    Si solicita población o superficie, utiliza geography_agent.
+    Si puede responder directamente, hazlo sin delegar.
+    """,
+    sub_agents=[country_agent, geography_agent]
+)
