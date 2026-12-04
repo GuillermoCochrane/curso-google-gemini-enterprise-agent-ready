@@ -20,22 +20,23 @@ La preparación se organiza en cinco etapas. La prioridad es comprender cómo se
 - [x] Conceptos de herramientas predefinidas de ADK y su incorporación mediante `tools`.
 - [x] Fundamentos de grounding y diferencia entre conocimiento del modelo e información externa.
 - [x] Criterios para decidir cuándo una consulta requiere información actualizada.
+- [x] Jerarquía de agentes mediante `sub_agents`.
+- [x] Delegación dinámica desde un agente padre.
+- [x] Diferencia entre delegación dinámica y ejecución secuencial.
+- [x] Transferencia de control entre agentes.
+- [x] Intercambio de resultados mediante el estado y `output_key`.
+- [x] Configuración de restricciones de transferencia.
 
 ### Necesita práctica o ampliación
 
 - [ ] Ejecutar agentes desde scripts Python en un proyecto con varios directorios.
 - [x] Usar un esquema Pydantic dentro de un agente ejecutable.
 - [x] Observar la salida estructurada y comprobar que cumple el esquema.
-- [ ] Inspeccionar desde un script Python el estado de sesión y el valor almacenado por `output_key` (práctica complementaria, no bloqueante para cerrar el agente de salidas estructuradas).
+- [ ] Inspeccionar desde un script Python el estado de sesión y el valor almacenado por `output_key` (práctica complementaria, no bloqueante).
+- [ ] Probar explícitamente un intento de transferencia prohibida y observar el comportamiento del framework.
 - [ ] Configurar la autenticación de Google Cloud para ADK.
 - [ ] Integrar y probar Google Search en el entorno de Google Cloud.
-
-### Todavía no estudiado en profundidad
-
-- [ ] Jerarquía y coordinación de agentes.
-- [ ] Delegación dinámica y transferencia de control entre agentes.
-- [ ] `SequentialAgent` y orden de ejecución.
-- [ ] Restricciones de transferencia: `disallow_transfer_to_parent` y `disallow_transfer_to_peers`.
+- [ ] Implementar el flujo específico de crítica y revisión utilizado por el laboratorio.
 
 **Criterio de estudio:** no es necesario volver a estudiar Pydantic, sesiones o configuración de modelos desde cero. El objetivo es aprender a combinar esas piezas para resolver problemas concretos.
 
@@ -129,15 +130,22 @@ feat: implementar agente de extracción de capitales con salida estructurada
 
 **Resultado esperado:** un agente que reciba un país y devuelva un objeto estructurado con su capital.
 
-**Relación con GSP540:** prepara la parte de salidas estructuradas de la tarea 4. Las restricciones de transferencia que también aparecen en esa tarea se estudiarán después de la Etapa 3, cuando ya comprendamos la jerarquía y la delegación multiagente.
+**Relación con GSP540:** prepara la parte de salidas estructuradas de la tarea 4. Las restricciones de transferencia que también aparecen en esa tarea se estudiaron después de comprender la jerarquía y la delegación multiagente.
 
 ### Etapa 3 — Arquitectura multiagente, delegación y ejecución secuencial
 
 **Estado:**
 
-- [ ] Pendiente · Próxima prioridad.
+- [x] Fundamentos conceptuales estudiados.
+- [x] Arquitectura jerárquica implementada y ejecutada.
+- [x] Delegación dinámica observada.
+- [x] Ejecución secuencial implementada y comparada.
+- [x] Intercambio de resultados mediante `output_key` practicado.
+- [x] Restricciones de transferencia configuradas y probadas en el flujo normal.
+- [ ] Prueba negativa explícita de transferencias prohibidas.
+- [ ] Ejercicio integrador con agentes de crítica y revisión.
 
-Este es el bloque conceptual más importante que queda por estudiar. Debemos comprender primero cómo se organizan y colaboran los agentes; después podremos estudiar con sentido las restricciones que limitan sus transferencias.
+**Objetivo:** comprender cómo se organizan y colaboran los agentes, cómo se transfiere el control de ejecución y qué diferencias existen entre delegación dinámica y ejecución secuencial.
 
 **Material principal:**
 
@@ -145,7 +153,7 @@ Este es el bloque conceptual más importante que queda por estudiar. Debemos com
 - [Jerarquías y coordinación multiagente](https://adk.dev/agents/custom-agents/).
 - Curso *Comprende los agentes de Google Cloud*, especialmente las lecciones «Organización de varios agentes con ADK» y «Caso de uso: Habilita acciones de agentes con ADK».
 
-**Orden de estudio:**
+**Orden de estudio realizado:**
 
 1. Qué es un agente padre y qué es un subagente.
 2. Cómo se registra la jerarquía mediante `sub_agents`.
@@ -163,22 +171,87 @@ Un agente puede tener herramientas disponibles y decidir cuándo invocarlas. Del
 
 La diferencia está en la ejecución: una herramienta ejecuta una operación y devuelve un resultado; un subagente es otro agente, con sus propias instrucciones y configuración, al que se puede transferir el control para que realice su proceso.
 
-**Transferencias entre agentes:**
+**Delegación dinámica y jerarquía:**
 
-Una vez estudiada la jerarquía, vamos a trabajar estas propiedades:
+Se implementó una arquitectura con un agente principal y dos subagentes:
+
+```text
+geo_assistant
+    ├── country_agent
+    │       └── Identifica el país y su capital
+    │
+    └── geography_agent
+            └── Obtiene población y superficie
+```
+
+Ambos subagentes tienen sus propios esquemas Pydantic. El agente principal tiene acceso a los dos mediante `sub_agents`.
+
+Se probaron tres consultas:
+
+| Consulta | Respuesta observada | Comportamiento |
+|---|---|---|
+| ¿Cuál es la capital de Japón? | `country_agent` | Delegación al subagente correspondiente. |
+| ¿Cuál es la población de Japón? | `geography_agent` | Delegación al otro subagente. |
+| Dame información general sobre Japón. | `geo_assistant` | El padre resuelve directamente la consulta. |
+
+**Resultado:** se comprobó que el agente principal puede seleccionar un subagente según la solicitud o responder por sí mismo, sin ejecutar necesariamente todos los agentes disponibles.
+
+**Ejecución secuencial:**
+
+Luego se modificó el ejercicio para utilizar `SequentialAgent`.
+
+El flujo quedó organizado de esta manera:
+
+```text
+geo_pipeline
+    │
+    ├── country_agent
+    │       └── output_key="country_info"
+    │
+    └── geography_agent
+            └── Consume {country_info}
+```
+
+Se comprobó que:
+
+- `SequentialAgent` ejecuta los subagentes en el orden definido.
+- `country_agent` almacena su resultado mediante `output_key="country_info"`.
+- `geography_agent` recibe esa información mediante `{country_info}`.
+- Ambos agentes se ejecutan aunque la consulta original solo solicite uno de los datos.
+
+**Resultado:** se comprobó el intercambio de resultados mediante el estado y se observó la diferencia entre una delegación decidida por un LLM y un flujo secuencial determinístico.
+
+**Transferencia de control:**
+
+Se estudió la diferencia entre entregar información y transferir el control de ejecución.
+
+La transferencia permite que otro agente asuma la tarea delegada. No significa simplemente pasarle un dato ni equivale a que un agente termine normalmente su ejecución.
+
+La analogía con Express permitió distinguir entre:
+
+- Un controlador que invoca a otro controlador.
+- La transferencia de responsabilidad para continuar una tarea.
+- La devolución de un resultado.
+- La continuación de un flujo después de recibir ese resultado.
+
+**Restricciones de transferencia:**
+
+Se incorporaron estas propiedades a los dos subagentes:
 
 | Parámetro | Qué restringe |
 |---|---|
-| `disallow_transfer_to_parent=True` | Impide que el agente transfiera el control a su agente padre. |
-| `disallow_transfer_to_peers=True` | Impide que transfiera el control a agentes hermanos. |
+| `disallow_transfer_to_parent=True` | Impide que el agente transfiera explícitamente el control a su agente padre. |
+| `disallow_transfer_to_peers=True` | Impide que transfiera explícitamente el control a agentes hermanos. |
 
-Estas propiedades restringen la transferencia de control; no significan que el agente tenga prohibido devolver datos o resultados. Vamos a comprobar la diferencia en una jerarquía real, no de manera aislada.
+Se comprobó que estas restricciones no impiden que el padre invoque a los subagentes ni que estos completen sus tareas y devuelvan resultados.
 
-**Relación con GSP540:**
+Es importante distinguir entre restringir una transferencia explícita y finalizar normalmente la ejecución de un subagente. Las restricciones no equivalen a impedir toda devolución de resultados.
 
-El laboratorio pide incorporar `reviser_agent` a `sub_agents` de `llm_auditor`. Eso confirma que tenemos que estudiar la relación padre-subagentes, la transferencia de control y el intercambio de resultados. **No debemos asumir que `llm_auditor` sea un `SequentialAgent`:** la coordinación puede estar a cargo de un `LlmAgent` principal que delega en sus subagentes siguiendo sus instrucciones. Verificaremos la clase y el flujo exactos en el código que proporciona el laboratorio.
+**Prueba pendiente:** provocar una situación en la que un subagente intente transferir explícitamente el control a su padre o a un hermano y comprobar cómo responde ADK. Hasta ahora validamos el funcionamiento normal de la jerarquía con las restricciones configuradas, no el rechazo de un intento prohibido.
 
-**Esquema conceptual de la jerarquía que debemos reconocer:**
+**Ejercicio integrador pendiente:**
+
+Construir una versión pequeña del flujo que utiliza GSP540:
 
 ```text
 llm_auditor (agente principal)
@@ -191,15 +264,30 @@ llm_auditor (agente principal)
                 y corrige el texto
 ```
 
-`SequentialAgent` también merece estudiarse como patrón alternativo: ejecuta sus subagentes en un orden definido por el flujo, en lugar de depender de la delegación dinámica de un agente LLM. La práctica permitirá distinguir ambos enfoques y aplicar el que realmente usa GSP540.
+El ejercicio deberá permitir observar:
 
-**Ejercicio en VS Code:** construir una versión pequeña con un agente principal y dos subagentes: uno identifica errores en una afirmación y el otro reescribe el texto utilizando los hallazgos del primero. Luego comparar ese comportamiento con una implementación usando `SequentialAgent`. Finalmente, probar las restricciones de transferencia dentro de la jerarquía.
+- Cómo el agente principal decide delegar.
+- Cómo el agente de crítica produce sus hallazgos.
+- Cómo se comparten esos resultados.
+- Cómo el agente revisor utiliza la información recibida.
+- Qué clase de agente coordina el flujo.
+- Qué transferencias están permitidas o restringidas.
 
-**Resultado esperado:** comprender quién decide la transferencia de control, cómo el segundo agente recibe los resultados del primero, qué garantías de orden ofrece cada patrón y cómo se limitan las transferencias.
+La práctica geográfica ya permitió estudiar los mecanismos. Este ejercicio pendiente servirá para trasladarlos al caso de uso concreto del laboratorio.
+
+**Relación con GSP540:**
+
+El laboratorio pide incorporar `reviser_agent` a `sub_agents` de `llm_auditor`. Eso confirma que tenemos que reconocer la relación padre-subagentes, la transferencia de control y el intercambio de resultados.
+
+**No debemos asumir que `llm_auditor` sea un `SequentialAgent`:** la coordinación puede estar a cargo de un `LlmAgent` principal que delega en sus subagentes siguiendo sus instrucciones. Verificaremos la clase y el flujo exactos en el código que proporciona el laboratorio.
+
+`SequentialAgent` también sirve como patrón alternativo para comparar: ejecuta sus subagentes en un orden definido por el flujo, en lugar de depender de la delegación dinámica de un agente LLM.
+
+**Resultado esperado:** comprender quién decide la transferencia de control, cómo un agente recibe resultados de otro, qué garantías de orden ofrece cada patrón y cómo se limitan las transferencias.
 
 **Relación con GSP540:** prepara las transferencias de la tarea 4 y la arquitectura de la tarea 5.
 
-> **Nota de compatibilidad:** la documentación vigente de ADK puede marcar `SequentialAgent`, `ParallelAgent` y `LoopAgent` como obsoletos en determinadas versiones de Python y TypeScript, en favor de workflows basados en grafos. El laboratorio puede utilizar una versión o un patrón anterior. Antes de implementar, hay que verificar la versión de ADK y seguir la estructura que proporciona el propio desafío. Para este práctico no vamos a modernizar el proyecto ni cambiar su arquitectura sin necesidad.
+> **Nota de compatibilidad:** la documentación de ADK y el estado de sus APIs pueden variar según la versión. El laboratorio puede utilizar una versión o un patrón diferente al de la documentación vigente. Antes de implementar, hay que verificar la versión de ADK y seguir la estructura que proporciona el propio desafío. Para esta preparación no vamos a modernizar el proyecto ni cambiar su arquitectura sin necesidad.
 
 ### Etapa 4 — Entorno de Google Cloud y ejecución del proyecto
 
@@ -232,7 +320,8 @@ Antes de iniciar el laboratorio cronometrado, deberíamos poder realizar lo sigu
 | Verificador | Devuelve un objeto JSON válido con la capital. |
 | Jerarquía | Reconocemos padre, subagentes y responsabilidades. |
 | Delegación | Comprendemos cuándo se transfiere el control y cómo se comparten resultados. |
-| Restricciones | Comprendemos qué transferencias se impiden y por qué. |
+| Secuenciación | Distinguimos la delegación dinámica de un flujo secuencial determinístico. |
+| Restricciones | Comprendemos qué transferencias se impiden y comprobamos su comportamiento. |
 | Auditor | Ejecuta el flujo de crítica y revisión que requiere el laboratorio. |
 | Entorno | Sabemos configurar y ejecutar el proyecto de Cloud Shell. |
 
@@ -242,9 +331,9 @@ Antes de iniciar el laboratorio cronometrado, deberíamos poder realizar lo sigu
 
 1. Google Search y grounding — conceptos y comportamiento básico completados; falta validar la búsqueda real en Google Cloud.
 2. Salidas estructuradas — agente `capital_extractor` implementado y commit realizado.
-3. Arquitectura multiagente — estudiar jerarquía, delegación, transferencia de control y ejecución secuencial; al final, volver a las restricciones de transferencia.
-4. Entorno de Google Cloud.
-5. Ensayo general.
+3. Arquitectura multiagente — fundamentos, jerarquía, delegación dinámica, transferencia de control, intercambio de estado, ejecución secuencial y configuración de restricciones practicados. Pendientes: prueba negativa de transferencias y ejercicio integrador de crítica y revisión.
+4. Entorno de Google Cloud — configurar y comprobar autenticación, dependencias y ejecución.
+5. Ensayo general — integrar los componentes y practicar el flujo completo.
 6. Laboratorio GSP540.
 
 ## 4. Recursos complementarios
