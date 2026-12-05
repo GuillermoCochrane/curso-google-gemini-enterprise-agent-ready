@@ -30,14 +30,14 @@ La preparación se organiza en cinco etapas. La prioridad es comprender cómo se
 
 ### Necesita práctica o ampliación
 
-- [ ] Ejecutar agentes desde scripts Python en un proyecto con varios directorios.
+- [x] Ejecutar agentes desde scripts Python en un proyecto con varios directorios, utilizando `InMemoryRunner`.
 - [x] Usar un esquema Pydantic dentro de un agente ejecutable.
 - [x] Observar la salida estructurada y comprobar que cumple el esquema.
-- [ ] Inspeccionar desde un script Python el estado de sesión y el valor almacenado por `output_key` (práctica complementaria, no bloqueante).
-- [ ] Consolidar la diferencia entre delegación del padre, transferencia explícita de un subagente y retorno del control al padre.
+- [ ] Inspeccionar directamente desde un script Python el contenido completo del estado de sesión (práctica complementaria, no bloqueante). El flujo ya consumió el valor de `output_key` correctamente, aunque todavía no se imprimió el estado completo.
+- [x] Consolidar a nivel operativo la diferencia entre delegación del padre, transferencia explícita de un subagente y retorno del control al padre. No se profundizará más en la implementación interna de las restricciones.
 - [ ] Configurar la autenticación de Google Cloud para ADK.
 - [ ] Integrar y probar Google Search en el entorno de Google Cloud.
-- [ ] Implementar el flujo específico de crítica y revisión utilizado por el laboratorio.
+- [x] Implementar y probar localmente un flujo de crítica y revisión. La integración específica de GSP540 con Google Search y Agent Platform sigue pendiente.
 
 **Criterio de estudio:** no es necesario volver a estudiar Pydantic, sesiones o configuración de modelos desde cero. El objetivo es aprender a combinar esas piezas para resolver problemas concretos.
 
@@ -143,8 +143,9 @@ feat: implementar agente de extracción de capitales con salida estructurada
 - [x] Ejecución secuencial implementada y comparada.
 - [x] Intercambio de resultados mediante `output_key` practicado.
 - [x] Restricciones de transferencia configuradas y destinos permitidos inspeccionados.
-- [ ] Consolidar la diferencia entre transferencia explícita y retorno del control al padre.
-- [ ] Ejercicio integrador con agentes de crítica y revisión.
+- [x] Diferencia operativa entre delegación, transferencia explícita y finalización/retorno comprendida.
+- [x] Ejercicio integrador local de crítica y revisión implementado y ejecutado mediante `InMemoryRunner`.
+- [ ] Integrar el flujo del laboratorio con Google Search y Agent Platform (Etapas 1 y 4).
 
 **Objetivo:** comprender cómo se organizan y colaboran los agentes, cómo se transfiere el control de ejecución y qué diferencias existen entre delegación dinámica y ejecución secuencial.
 
@@ -333,33 +334,67 @@ La comprobación realizada mediante `_get_transfer_targets()` fue una inspecció
 
 El bloque de diagnóstico se eliminó de la implementación definitiva, porque utiliza una función interna de ADK y no forma parte de la lógica de nuestra aplicación.
 
-**Estado de aprendizaje:** la configuración y los destinos habilitados ya están comprobados. Queda consolidar conceptualmente la diferencia entre delegación del padre, transferencia explícita del subagente y retorno del control al padre.
+**Estado de aprendizaje:** etapa completada para el alcance de preparación local. La diferencia entre delegación del padre, transferencia explícita del subagente y finalización/retorno está comprendida a nivel operativo. Las restricciones se tratarán como una caja negra: conocemos qué limitan y qué efecto práctico tienen; no hace falta seguir inspeccionando funciones privadas ni diseñar pruebas artificiales de transferencias prohibidas.
 
-**Ejercicio integrador pendiente:**
+**Ejercicio integrador completado: `llm_auditor` local**
 
-Construir una versión pequeña del flujo que utiliza GSP540:
+Se creó el proyecto de práctica en `03-arquitectura-multiagente-y-secuencial/llm_auditor`, con un agente raíz y dos subagentes especializados:
 
 ```text
-llm_auditor (agente principal)
-    ├── critic_agent
-    │       └── Verifica las afirmaciones
-    │           y registra los hallazgos
-    │
-    └── reviser_agent
-            └── Lee los hallazgos
-                y corrige el texto
+llm_auditor/
+├── agent.py
+├── runner.py
+└── sub_agent/
+    ├── critic/
+    │   ├── agent.py
+    │   └── prompt.py
+    └── reviser/
+        ├── agent.py
+        └── prompt.py
 ```
 
-El ejercicio deberá permitir observar:
+La composición local quedó así:
 
-- Cómo el agente principal decide delegar.
-- Cómo el agente de crítica produce sus hallazgos.
-- Cómo se comparten esos resultados.
-- Cómo el agente revisor utiliza la información recibida.
-- Qué clase de agente coordina el flujo.
-- Qué transferencias están permitidas o restringidas.
+```text
+root_agent (Agent: llm_auditor)
+    └── auditor_pipeline (SequentialAgent)
+            ├── critic_agent
+            │       └── Analiza la afirmación
+            │           output_key="temp:critic_findings"
+            │
+            └── reviser_agent
+                    └── Consume {temp:critic_findings}
+                        y redacta la corrección
+```
 
-La práctica geográfica ya permitió estudiar los mecanismos. Este ejercicio pendiente servirá para trasladarlos al caso de uso concreto del laboratorio.
+El agente crítico guarda sus hallazgos mediante `output_key="temp:critic_findings"`. El prompt del revisor consulta ese valor mediante `{temp:critic_findings}`. De este modo, `SequentialAgent` garantiza el orden y el estado compartido permite que el segundo agente consuma el resultado del primero.
+
+**Ejecución controlada desde Python:**
+
+Se agregó `runner.py` con `InMemoryRunner`. El script crea una sesión en memoria, envía una frase definida manualmente, ejecuta el `root_agent` mediante `run_async` e imprime los eventos identificando al agente emisor. Esto permitió probar la arquitectura desde un script propio, sin depender de `adk run`, `adk web` ni de la integración con Google Search.
+
+**Casos probados:**
+
+| Entrada manual | Resultado observado |
+|---|---|
+| `Earth is further away from the Sun than Mars.` | `critic_agent` identificó el error y `reviser_agent` produjo: `Earth is closer to the Sun than Mars.` |
+| `The Sun revolves around the Earth.` | `critic_agent` identificó el error y `reviser_agent` produjo: `The Earth revolves around the Sun.` |
+
+**Qué quedó comprobado:**
+
+- El agente raíz inicia el flujo.
+- `SequentialAgent` ejecuta primero al crítico y después al revisor.
+- El crítico produce una respuesta y la publica en el estado con `output_key`.
+- El revisor accede a los hallazgos mediante la plantilla de estado y genera una corrección.
+- El `InMemoryRunner` permite ejecutar y observar el flujo desde un script Python con una entrada controlada.
+
+**Límite de esta práctica:** el crítico no utilizó Google Search. Las dos afirmaciones fueron sencillas y se resolvieron con el conocimiento interno del modelo. Por lo tanto, esta práctica valida la composición, la ejecución y el intercambio de estado; no valida grounding, búsqueda externa ni la integración de Agent Platform. Esas partes siguen pendientes para el entorno GSP540.
+
+Durante la ejecución apareció una advertencia sobre `context_cache_config`. No impidió que los agentes se ejecutaran ni alteró los resultados observados. Se deja como optimización de caché fuera del alcance de esta práctica.
+
+**Aprendizaje metodológico:** cuando la ejecución habitual mezcla demasiadas variables —CLI, permisos, herramientas y configuración del entorno—, un `Runner` dentro de un script permite aislar el flujo y controlar la entrada. Esta alternativa resultó más adecuada para comprobar específicamente la coordinación de los agentes.
+
+**Resultado:** ejercicio integrador local completado. No se debe confundir esta arquitectura de práctica (un `Agent` raíz que contiene un `SequentialAgent`) con la implementación exacta de GSP540; el código del laboratorio debe revisarse antes de trasladar los cambios.
 
 **Relación con GSP540:**
 
@@ -408,7 +443,8 @@ Antes de iniciar el laboratorio cronometrado, deberíamos poder realizar lo sigu
 | Delegación | Comprendemos cuándo el padre decide delegar y cómo se comparten resultados. |
 | Secuenciación | Distinguimos la delegación dinámica de un flujo secuencial determinístico. |
 | Restricciones | Podemos interpretar los flags y explicar qué destinos de transferencia habilita ADK para cada agente. |
-| Auditor | Ejecuta el flujo de crítica y revisión que requiere el laboratorio. |
+| Auditor local | Ejecuta crítica y revisión en secuencia desde `InMemoryRunner` con entradas manuales. **Completado:** prueba de arquitectura local. |
+| Auditor GSP540 | Integra la lógica del proyecto del laboratorio con Google Search y Agent Platform. **Pendiente:** validar en Cloud Shell. |
 | Entorno | Sabemos configurar y ejecutar el proyecto de Cloud Shell. |
 
 **Criterio para comenzar GSP540:** completar estas pruebas y confirmar que el entorno de Cloud Shell está preparado. El laboratorio dura 90 minutos y no se puede pausar; conviene llegar con los conceptos y los procedimientos ya practicados.
@@ -417,7 +453,7 @@ Antes de iniciar el laboratorio cronometrado, deberíamos poder realizar lo sigu
 
 1. Google Search y grounding — conceptos y comportamiento básico completados; falta validar la búsqueda real en Google Cloud.
 2. Salidas estructuradas — agente `capital_extractor` implementado y commit realizado.
-3. Arquitectura multiagente — fundamentos, jerarquía, delegación dinámica, ejecución secuencial, intercambio de estado y configuración de restricciones practicados. Se inspeccionaron los destinos permitidos por ADK 2.15.1. Pendientes: consolidar la comprensión de las transferencias y completar el ejercicio integrador de crítica y revisión.
+3. Arquitectura multiagente — fundamentos, jerarquía, delegación dinámica, ejecución secuencial e intercambio de estado practicados. Se completó `llm_auditor` local con `critic_agent` y `reviser_agent`, y se probaron dos entradas manuales mediante `InMemoryRunner`. Las restricciones de transferencia quedan comprendidas a nivel operativo y se tratarán como caja negra. Pendiente únicamente trasladar los conocimientos al proyecto real de GSP540, junto con Search y Agent Platform.
 4. Entorno de Google Cloud — configurar y comprobar autenticación, dependencias y ejecución.
 5. Ensayo general — integrar los componentes y practicar el flujo completo.
 6. Laboratorio GSP540.
