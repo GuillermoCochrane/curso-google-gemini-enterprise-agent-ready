@@ -1,10 +1,12 @@
 # Roadmap de preparación para GSP540
 
+> **Actualizado:** 5 de diciembre de 2026.
+
 ## Objetivo
 
 Preparar los conocimientos y la práctica necesarios para completar el laboratorio de desafío **Ingeniería de agentes de IA con el Kit de desarrollo de agentes (ADK)** (GSP540), antes de iniciar su entorno cronometrado.
 
-La preparación se organiza en cinco etapas. La prioridad es comprender cómo se combinan los componentes de ADK y practicar cada parte en VS Code, sin volver a estudiar desde cero los temas que ya fueron cubiertos.
+La preparación se organiza en cinco etapas. La prioridad es comprender cómo se combinan los componentes de ADK, practicar las piezas de arquitectura localmente y llegar al laboratorio con el procedimiento de Cloud Shell claro. No hace falta volver a estudiar desde cero los temas que ya fueron cubiertos.
 
 ## 1. Punto de partida
 
@@ -27,6 +29,14 @@ La preparación se organiza en cinco etapas. La prioridad es comprender cómo se
 - [x] Intercambio de resultados mediante el estado y `output_key`.
 - [x] Configuración de restricciones de transferencia.
 - [x] Inspección de los destinos de transferencia permitidos según las restricciones, utilizando ADK 2.15.1.
+- [x] Fundamentos de Google Cloud: proyecto, Project ID/Number, Console, Cloud Shell y `gcloud`.
+- [x] Diferencia entre autenticación y autorización; principales, roles, permisos e IAM.
+- [x] Diferencia entre identidad de usuario y cuenta de servicio.
+- [x] Diferencia entre API Key y ADC; relación entre ADC y las bibliotecas de Google.
+- [x] Diferencias entre entorno local y Cloud Shell.
+- [x] Alcance de las variables de entorno: archivo `.env`, `export` de sesión y configuración persistente en `~/.bashrc`.
+- [x] Conceptos de Agent Platform, proyecto, ubicación, APIs habilitadas y permisos necesarios.
+- [x] Criterio inicial para separar errores de código, dependencias, autenticación, autorización, APIs, cuotas y configuración.
 
 ### Necesita práctica o ampliación
 
@@ -35,11 +45,13 @@ La preparación se organiza en cinco etapas. La prioridad es comprender cómo se
 - [x] Observar la salida estructurada y comprobar que cumple el esquema.
 - [ ] Inspeccionar directamente desde un script Python el contenido completo del estado de sesión (práctica complementaria, no bloqueante). El flujo ya consumió el valor de `output_key` correctamente, aunque todavía no se imprimió el estado completo.
 - [x] Consolidar a nivel operativo la diferencia entre delegación del padre, transferencia explícita de un subagente y retorno del control al padre. No se profundizará más en la implementación interna de las restricciones.
-- [ ] Configurar la autenticación de Google Cloud para ADK.
-- [ ] Integrar y probar Google Search en el entorno de Google Cloud.
-- [x] Implementar y probar localmente un flujo de crítica y revisión. La integración específica de GSP540 con Google Search y Agent Platform sigue pendiente.
+- [x] Comprender los fundamentos de autenticación de Google Cloud y la configuración de Agent Platform.
+- [ ] Practicar el procedimiento específico de autenticación y preparación de Cloud Shell que pide GSP540.
+- [ ] Integrar y probar Google Search en Agent Platform dentro del entorno del laboratorio.
+- [ ] Ejecutar `geo_validator` programáticamente con el esquema y las restricciones que pide GSP540.
+- [x] Implementar y probar localmente un flujo de crítica y revisión. La integración específica del proyecto `llm_auditor` de GSP540 todavía debe validarse en Cloud Shell.
 
-**Criterio de estudio:** no es necesario volver a estudiar Pydantic, sesiones o configuración de modelos desde cero. El objetivo es aprender a combinar esas piezas para resolver problemas concretos.
+**Criterio de estudio:** no es necesario volver a estudiar Pydantic, sesiones, configuración de modelos ni arquitectura multiagente desde cero. El objetivo es trasladar lo aprendido al proyecto real del laboratorio y verificar las integraciones de Google Cloud.
 
 ## 2. Roadmap por etapas
 
@@ -83,6 +95,8 @@ Se probaron dos escenarios:
 
 La integración de `google_search` no pudo probarse en Google AI Studio porque la cuota gratuita de grounding para Gemini 3+ figuraba como `0 / 0` en el proyecto utilizado. Al intentar invocar la herramienta se obtuvo un error `429 RESOURCE_EXHAUSTED`.
 
+La evidencia observada apunta a una restricción de cuota/acceso del proyecto o del nivel gratuito utilizado; no demuestra por sí sola que el modelo sea incompatible ni que cambiar a un plan pago necesariamente lo resuelva. Tampoco debe confundirse este `429` con un `403` de permisos IAM. La validación pendiente debe hacerse con la configuración de Agent Platform que proporciona GSP540.
+
 Por este motivo, se dejó temporalmente comentada su configuración:
 
 ```python
@@ -90,7 +104,7 @@ Por este motivo, se dejó temporalmente comentada su configuración:
 # tools=[google_search],
 ```
 
-Esto no significa que el modelo sea incompatible con la herramienta. La integración queda pendiente de validación en el entorno de Google Cloud utilizado por GSP540.
+No se concluyó que el modelo fuera incompatible. La herramienta está contemplada en el procedimiento oficial de GSP540, que proporciona el identificador de modelo que debe utilizarse con Agent Platform. La integración queda pendiente de validación en ese entorno; no corresponde sustituir el modelo por uno elegido al azar ni trasladar a este caso la limitación de cuota de AI Studio.
 
 **Resultado esperado:** un agente que realmente busca y fundamenta sus respuestas.
 
@@ -131,7 +145,7 @@ feat: implementar agente de extracción de capitales con salida estructurada
 
 **Resultado esperado:** un agente que reciba un país y devuelva un objeto estructurado con su capital.
 
-**Relación con GSP540:** prepara la parte de salidas estructuradas de la tarea 4. Las restricciones de transferencia que también aparecen en esa tarea se estudiaron después de comprender la jerarquía y la delegación multiagente.
+**Relación con GSP540:** prepara la parte de salidas estructuradas de la tarea 4. En el laboratorio habrá que trabajar sobre `geo_validator`, definir `CountryCapital` con el campo `capital: str`, asignarlo a `output_schema`, configurar `disallow_transfer_to_parent=True` y `disallow_transfer_to_peers=True`, y ejecutar el archivo programáticamente (`python3 geo_validator/agent.py`). La práctica previa con `capital_extractor` cubre la idea de Pydantic y `output_schema`, pero todavía no sustituye esta comprobación específica. Las restricciones de transferencia ya se estudiaron a nivel operativo.
 
 ### Etapa 3 — Arquitectura multiagente, delegación y ejecución secuencial
 
@@ -398,65 +412,120 @@ Durante la ejecución apareció una advertencia sobre `context_cache_config`. No
 
 **Relación con GSP540:**
 
-El laboratorio pide incorporar `reviser_agent` a `sub_agents` de `llm_auditor`. Eso confirma que tenemos que reconocer la relación padre-subagentes, la transferencia de control y el intercambio de resultados.
+El manual del GSP540 describe `llm_auditor` como un sistema multiagente secuencial. La acción concreta que pide es restaurar la etapa de revisión: configurar el `.env`, descomentar la importación de `reviser_agent`, agregarlo a la lista `sub_agents` del flujo existente y validar el resultado con `adk web`.
 
-**No debemos asumir que `llm_auditor` sea un `SequentialAgent`:** la coordinación puede estar a cargo de un `LlmAgent` principal que delega en sus subagentes siguiendo sus instrucciones. Verificaremos la clase y el flujo exactos en el código que proporciona el laboratorio.
+No debemos imponer al proyecto del laboratorio la arquitectura del ejercicio local `llm_auditor`. Hay que inspeccionar el `agent.py` entregado, reconocer qué clase y composición ya están implementadas y realizar únicamente los cambios solicitados. En particular, no hay que reconstruir el auditor desde cero ni reemplazar su flujo por el `SequentialAgent` de nuestra práctica.
 
-`SequentialAgent` también sirve como patrón alternativo para comparar: ejecuta sus subagentes en un orden definido por el flujo, en lugar de depender de la delegación dinámica de un agente LLM.
+`SequentialAgent` sigue siendo útil como patrón de comparación: ejecuta sus subagentes en un orden definido por el flujo, en lugar de depender de la delegación dinámica de un agente LLM.
 
 **Resultado esperado:** comprender quién decide la transferencia de control, cómo un agente recibe resultados de otro, qué garantías de orden ofrece cada patrón y cómo se limitan las transferencias.
 
-**Relación con GSP540:** prepara las transferencias de la tarea 4 y la arquitectura de la tarea 5.
+**Relación con GSP540:** prepara las restricciones de la tarea 4 y, especialmente, la restauración del flujo multiagente existente en la tarea 5.
 
 > **Nota de compatibilidad:** la documentación de ADK y el estado de sus APIs pueden variar según la versión. El laboratorio puede utilizar una versión o un patrón diferente al de la documentación vigente. Antes de implementar, hay que verificar la versión de ADK y seguir la estructura que proporciona el propio desafío. Para esta preparación no vamos a modernizar el proyecto ni cambiar su arquitectura sin necesidad.
 
-### Etapa 4 — Entorno de Google Cloud y ejecución del proyecto
+### Etapa 4 — Fundamentos de Google Cloud y entorno de ejecución ADK
 
 **Estado:**
 
-- [ ] Procedimiento nuevo · Conceptos parcialmente conocidos.
+- [x] Fundamentos conceptuales de Google Cloud estudiados.
+- [x] Configuración de variables de entorno comprendida.
+- [ ] Procedimiento completo de Cloud Shell ejecutado como ensayo.
+- [ ] Proyecto `adk_project` preparado y probado en el entorno del laboratorio.
 
-No es un tema tan grande, pero tenemos que familiarizarnos con el entorno exacto del laboratorio.
+La teoría ya está cubierta. Lo pendiente no es seguir ampliando conceptos generales de Cloud: es practicar el procedimiento específico de GSP540 sin el temporizador corriendo.
 
-**Temas que vamos a repasar:**
+#### Conceptos estudiados
 
-- Instalación de ADK en Cloud Shell.
-- Autenticación mediante `gcloud auth application-default login`.
-- Descarga y preparación del proyecto `adk_project`.
-- Instalación de dependencias desde `requirements.txt`.
-- Configuración de `.env` para utilizar Agent Platform.
-- Uso de `GOOGLE_GENAI_USE_ENTERPRISE`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` y `MODEL`.
-- Ejecución con `adk web`, `adk run` y `python3`.
+- Proyecto de Google Cloud como unidad que agrupa recursos, APIs, IAM y configuración.
+- Diferencia entre Project Name, Project ID y Project Number.
+- Cloud Console como interfaz gráfica; Cloud Shell como entorno Linux remoto; `gcloud` como CLI para administrar recursos de Google Cloud.
+- Consulta del proyecto configurado para la CLI con `gcloud config get-value project`. Ese valor no debe confundirse con `GOOGLE_CLOUD_PROJECT`, que es la variable que se pasa al proceso ADK; conviene comprobar que ambos apuntan al proyecto temporal correcto.
+- Autenticación vs. autorización; principal, rol y permiso; IAM.
+- Diferencia entre cuenta de usuario y cuenta de servicio.
+- Diferencia entre API Key y ADC. ADC permite que las bibliotecas de Google encuentren credenciales; no es una API Key ni una contraseña.
+- Diferencia entre autenticación de `gcloud` y credenciales ADC utilizadas por bibliotecas.
+- Diferencias entre ejecutar en Windows local y en Cloud Shell Linux.
+- Diferencia entre `.env`, `export` y `~/.bashrc`: el primero configura la aplicación/proyecto si ADK carga ese archivo; `export` afecta la sesión de shell actual; `~/.bashrc` contiene instrucciones que vuelven a definir variables al iniciar shells interactivos que lo cargan.
+- Agent Platform necesita el proyecto, la ubicación y una identidad con permisos suficientes. La API correspondiente debe estar habilitada; si el laboratorio ya la habilitó, no hace falta repetir la operación. Para comprobar APIs habilitadas se puede consultar `gcloud services list --enabled --project="$GOOGLE_CLOUD_PROJECT"`; solo si el mensaje confirma que falta `aiplatform.googleapis.com` y la identidad tiene permiso para hacerlo, considerar `gcloud services enable aiplatform.googleapis.com --project="$GOOGLE_CLOUD_PROJECT"`. No agregar este paso por rutina si el lab ya aprovisionó el servicio.
+- Diagnóstico por capas: código, dependencias, autenticación, permisos, API habilitada, cuota, modelo y región. La consola y el mensaje principal del error determinan qué revisar; no todos los mensajes secundarios tienen la misma importancia.
 
-**Criterio:** el laboratorio utiliza Agent Platform y las credenciales de Google Cloud, no una clave de Gemini API. También configura la ubicación como `global`. Tenemos que reconocer qué configura cada variable y saber seguir el procedimiento sin improvisar.
+#### Variables del GSP540
+
+El manual actual del laboratorio configura los agentes para usar Agent Platform, no una Gemini API Key. El archivo `.env` de cada agente relevante (`my_google_search_agent`, `geo_validator` y `llm_auditor`) debe contener los valores que proporciona el entorno:
+
+```env
+GOOGLE_GENAI_USE_ENTERPRISE=true
+GOOGLE_CLOUD_PROJECT=<PROJECT_ID_DEL_LAB>
+GOOGLE_CLOUD_LOCATION=global
+MODEL=<MODELO_FLASH_INDICADO_POR_EL_LAB>
+```
+
+- `GOOGLE_GENAI_USE_ENTERPRISE`: selecciona la conexión de ADK con Agent Platform. La documentación actual indica que reemplaza al nombre anterior `GOOGLE_GENAI_USE_VERTEXAI`; para este laboratorio se debe respetar el nombre que pide el manual: `GOOGLE_GENAI_USE_ENTERPRISE`.
+- `GOOGLE_CLOUD_PROJECT`: Project ID temporal asignado al laboratorio.
+- `GOOGLE_CLOUD_LOCATION`: debe ser exactamente `global` para este GSP540.
+- `MODEL`: el identificador de modelo Flash suministrado por la configuración del laboratorio. No inventarlo ni reemplazarlo por uno de los modelos usados en los ejercicios locales.
+
+No hay que reutilizar `GOOGLE_API_KEY` del proyecto local de Gemini: el laboratorio indica expresamente que se use Agent Platform y no claves de API.
+
+#### Autenticación: regla general y excepción del laboratorio
+
+La documentación general de Google explica que Cloud Shell normalmente ya dispone de credenciales y que no suele ser necesario ejecutar `gcloud auth application-default login`. Sin embargo, el procedimiento específico publicado para GSP540 sí incluye ese comando y un flujo para autorizar la cuenta temporal del estudiante mediante el navegador y pegar el código de autorización en la terminal.
+
+Por lo tanto, para este laboratorio se debe seguir la instrucción específica del GSP540 si aparece en la versión activa del manual. No generalizarla a cualquier sesión de Cloud Shell ni omitirla porque la documentación general diga que normalmente no hace falta. Usar siempre las credenciales temporales del laboratorio y nunca la cuenta personal de Google Cloud.
+
+#### Procedimiento de Cloud Shell que falta ensayar
+
+1. Iniciar el lab con la cuenta temporal y abrir la consola en una ventana privada/incógnito.
+2. Abrir Cloud Shell y preparar el `PATH` para los ejecutables instalados en `~/.local/bin`.
+3. Instalar `google-adk` con el procedimiento indicado por el laboratorio.
+4. Ejecutar `gcloud auth application-default login` y completar el flujo de autorización que indique la terminal, si el manual activo de GSP540 lo solicita.
+5. Descargar `adk_project.zip` desde el bucket del proyecto con `gcloud storage cp`, descomprimirlo y entrar en `adk_project`.
+6. Instalar las dependencias del proyecto con `pip install -r requirements.txt`.
+7. Verificar el proyecto activo y comprobar que se está trabajando desde la raíz correcta.
+8. Configurar el `.env` correspondiente en cada directorio de agente, sin copiar secretos ni usar una API Key de Gemini. Para este laboratorio temporal, no hace falta persistir estas variables en `~/.bashrc`: seguir la ubicación y el alcance que pide el manual.
+
+#### Comandos de ejecución que pide el desafío
+
+- Desde la raíz del proyecto, iniciar la interfaz de desarrollo con `adk web --allow_origins "regex:https://.*\.cloudshell\.dev"`.
+- Para la tarea de CLI, ejecutar `adk run my_google_search_agent` desde `adk_project`.
+- Para la tarea estructurada, ejecutar `python3 geo_validator/agent.py` desde la raíz del proyecto.
+- Para validar el auditor, volver a iniciar `adk web`, seleccionar `llm_auditor` y comprobar que intervengan el crítico y el revisor en el orden esperado.
+
+**Criterio:** saber qué configura cada variable, dónde se guarda, qué identidad utiliza el proceso, desde qué directorio ejecutar cada comando y cómo distinguir errores de permisos, cuota, API, modelo o dependencias.
+
+**Nota de versión:** la documentación actual de ADK denomina `GOOGLE_GENAI_USE_ENTERPRISE` a la variable que anteriormente se llamaba `GOOGLE_GENAI_USE_VERTEXAI`. El manual de GSP540 consultado utiliza `GOOGLE_GENAI_USE_ENTERPRISE`; respetar la versión y las instrucciones del laboratorio, no mezclar nombres por intuición.
 
 ### Etapa 5 — Ensayo general
 
-Antes de iniciar el laboratorio cronometrado, deberíamos poder realizar lo siguiente sin consultar continuamente las instrucciones:
+Antes de iniciar el laboratorio cronometrado, deberíamos poder realizar lo siguiente sin consultar continuamente las instrucciones. Las prácticas de Google Cloud todavía no están marcadas como completadas: este es el checklist de salida.
 
-| Prueba | Condición para darla por superada |
-|---|---|
-| Explorador | Ejecuta búsquedas reales y fundamenta respuestas. |
-| CLI | Responde usando `adk run`. |
-| Verificador | Devuelve un objeto JSON válido con la capital. |
-| Jerarquía | Reconocemos padre, subagentes y responsabilidades. |
-| Delegación | Comprendemos cuándo el padre decide delegar y cómo se comparten resultados. |
-| Secuenciación | Distinguimos la delegación dinámica de un flujo secuencial determinístico. |
-| Restricciones | Podemos interpretar los flags y explicar qué destinos de transferencia habilita ADK para cada agente. |
-| Auditor local | Ejecuta crítica y revisión en secuencia desde `InMemoryRunner` con entradas manuales. **Completado:** prueba de arquitectura local. |
-| Auditor GSP540 | Integra la lógica del proyecto del laboratorio con Google Search y Agent Platform. **Pendiente:** validar en Cloud Shell. |
-| Entorno | Sabemos configurar y ejecutar el proyecto de Cloud Shell. |
+| Prueba | Condición para darla por superada | Estado |
+|---|---|---|
+| Preparación del entorno | Entrar con la cuenta temporal, instalar ADK, autenticar ADC según el procedimiento del manual, descargar `adk_project` e instalar `requirements.txt`. | Pendiente |
+| Configuración | Crear/verificar el `.env` de cada agente con `GOOGLE_GENAI_USE_ENTERPRISE`, Project ID, `global` y el modelo Flash indicado por el laboratorio. | Pendiente |
+| Explorador | Habilitar `google_search`, ejecutar `adk web` y comprobar una búsqueda real con grounding en Agent Platform. | Pendiente |
+| CLI | Ejecutar `adk run my_google_search_agent` y comprobar la respuesta sobre el tipo de cambio en Japón. | Pendiente |
+| Verificador | Configurar `CountryCapital` con `capital: str`, `output_schema` y las dos restricciones de transferencia; ejecutar `python3 geo_validator/agent.py` y obtener JSON. | Pendiente |
+| Jerarquía | Reconocer padre, subagentes y responsabilidades en el código proporcionado por GSP540. | Preparación conceptual completada; revisar el proyecto real |
+| Delegación y restricciones | Comprender qué restringen los flags y explicar los destinos permitidos, sin volver a inspeccionar funciones privadas de ADK. | Completado a nivel conceptual/operativo |
+| Secuenciación | Distinguir la delegación dinámica de un flujo secuencial determinístico. | Completado |
+| Auditor local | Ejecutar crítica y revisión en secuencia desde `InMemoryRunner` con entradas manuales. | Completado |
+| Auditor GSP540 | Configurar `.env`, descomentar la importación de `reviser_agent`, agregarlo a `sub_agents` del flujo existente y validar con `adk web`. | Pendiente |
+| Diagnóstico | Distinguir un `429` de cuota, un `403` de permisos, una API deshabilitada, un error de autenticación y un problema de dependencias/modelo/región usando el mensaje real de consola. | Criterio estudiado; falta aplicarlo en el entorno del lab |
 
-**Criterio para comenzar GSP540:** completar estas pruebas y confirmar que el entorno de Cloud Shell está preparado. El laboratorio dura 90 minutos y no se puede pausar; conviene llegar con los conceptos y los procedimientos ya practicados.
+**Práctica complementaria no bloqueante:** inspeccionar desde un script el estado completo de la sesión después de utilizar `output_key`. El flujo ya consumió el valor correctamente; no hace falta detener el avance de GSP540 por esta inspección.
+
+**Criterio para comenzar GSP540:** tener preparado el procedimiento de Cloud Shell, saber qué cambios realizar en cada uno de los tres agentes y poder diagnosticar los errores más probables. El laboratorio dura 90 minutos y no se puede pausar; conviene llegar con los conceptos y el runbook ya practicados.
 
 ## 3. Orden de trabajo
 
-1. Google Search y grounding — conceptos y comportamiento básico completados; falta validar la búsqueda real en Google Cloud.
-2. Salidas estructuradas — agente `capital_extractor` implementado y commit realizado.
-3. Arquitectura multiagente — fundamentos, jerarquía, delegación dinámica, ejecución secuencial e intercambio de estado practicados. Se completó `llm_auditor` local con `critic_agent` y `reviser_agent`, y se probaron dos entradas manuales mediante `InMemoryRunner`. Las restricciones de transferencia quedan comprendidas a nivel operativo y se tratarán como caja negra. Pendiente únicamente trasladar los conocimientos al proyecto real de GSP540, junto con Search y Agent Platform.
-4. Entorno de Google Cloud — configurar y comprobar autenticación, dependencias y ejecución.
-5. Ensayo general — integrar los componentes y practicar el flujo completo.
-6. Laboratorio GSP540.
+1. **Fundamentos de Google Cloud:** teoría completada. Falta practicar el procedimiento específico de Cloud Shell del laboratorio.
+2. **Google Search y grounding:** conceptos y agente explorador local estudiados; falta habilitar la herramienta y verificar una búsqueda real en Agent Platform.
+3. **Salidas estructuradas:** `capital_extractor` implementado localmente y commit realizado. Falta ejecutar el `geo_validator` real del laboratorio con su esquema, flags y ejecución programática.
+4. **Arquitectura multiagente:** fundamentos, jerarquía, delegación dinámica, ejecución secuencial e intercambio de estado practicados. Se completó `llm_auditor` local con `critic_agent` y `reviser_agent`, y se probaron dos entradas manuales mediante `InMemoryRunner`. Las restricciones quedan comprendidas a nivel operativo y se tratarán como caja negra. Falta aplicar el cambio puntual al proyecto `llm_auditor` entregado por GSP540.
+5. **Ensayo general:** ejecutar en Cloud Shell el flujo completo con los archivos proporcionados por el desafío.
+6. **Laboratorio GSP540:** desafío cronometrado de 90 minutos.
 
 ## 4. Recursos complementarios
 
@@ -464,8 +533,11 @@ El PDF de materiales relacionados recomienda revisar estos recursos para prepara
 
 ### Documentación en línea
 
+- [Lab de desafío GSP540 — instrucciones oficiales](https://www.skills.google/focuses/145032?locale=es&parent=catalog).
+- [Conexión de ADK con Google Cloud y Agent Platform](https://adk.dev/get-started/google-cloud/).
+- [Configurar ADC para un entorno de desarrollo local / Cloud Shell](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment?hl=es-419).
 - [Kit de desarrollo de agentes (ADK)](https://adk.dev/).
-- [Herramienta de Búsqueda de Google para ADK](https://adk.dev/integrations/google-search/).
+- [Herramienta de Búsqueda de Google para ADK](https://adk.dev/integrations/google-search/) — referencia para la integración; para el desafío, seguir la configuración de Agent Platform del manual GSP540.
 - [Estructuración de datos con ADK](https://adk.dev/agents/llm-agents/#structuring-data-input_schema-output_schema-output_key).
 - [Agentes secuenciales](https://adk.dev/agents/workflow-agents/sequential-agents/).
 
@@ -486,3 +558,5 @@ Estos archivos se incorporan como referencia puntual para entender el comportami
 ---
 
 **Principio de esta preparación:** aprender las piezas que faltan, integrarlas en ejercicios pequeños y recién después enfrentarnos al laboratorio. No se trata de memorizar la API completa, sino de entender qué responsabilidad cumple cada componente y cómo colaboran dentro del sistema.
+
+**Regla de trabajo para el lab:** el ejercicio local sirve para comprender la pieza; el código y las instrucciones del proyecto GSP540 determinan el cambio concreto. No trasladar automáticamente la arquitectura local, no reemplazar el modelo indicado por el laboratorio y no diagnosticar por intuición: leer el mensaje relevante de la consola y ubicar la capa que falla.
