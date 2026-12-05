@@ -6,4 +6,5 @@ critic_agent = Agent(
     name='critic_agent',
     description='Analyzes statements and identifies factual errors.',
     instruction=CRITIC_INSTRUCTION,
+    output_key="temp:critic_findings",
 )
