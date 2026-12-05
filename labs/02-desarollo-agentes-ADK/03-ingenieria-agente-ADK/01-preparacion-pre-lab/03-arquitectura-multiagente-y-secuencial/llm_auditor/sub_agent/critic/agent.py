@@ -1,8 +1,9 @@
 from google.adk.agents.llm_agent import Agent
+from .prompt import CRITIC_INSTRUCTION
 
-root_agent = Agent(
+critic_agent = Agent(
     model='gemini-3.5-flash-lite',
-    name='root_agent',
-    description='A helpful assistant for user questions.',
-    instruction='Answer user questions to the best of your knowledge',
+    name='critic_agent',
+    description='Analyzes statements and identifies factual errors.',
+    instruction=CRITIC_INSTRUCTION,
 )
