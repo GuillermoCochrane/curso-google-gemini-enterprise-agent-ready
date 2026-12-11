@@ -1,0 +1,112 @@
+/* A4 preview and print layout for the Route 01 evidence summary. */
+.pdf-body {
+  min-width: 320px;
+  background: #e8e7e1;
+  color: #1c2928;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.pdf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(210mm, calc(100% - 2rem));
+  margin: 1rem auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d3d6cf;
+  border-radius: 0.7rem;
+  background: #fffefa;
+  color: #596562;
+  font-size: 0.82rem;
+}
+.pdf-toolbar a { color: #1f5148; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.pdf-toolbar p { margin: 0; text-align: right; }
+
+.pdf-document { display: grid; justify-items: center; gap: 1.5rem; padding: 0 1rem 2rem; }
+.pdf-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 14mm;
+  overflow: hidden;
+  border: 1px solid #dadbd5;
+  background: #fffefa;
+  box-shadow: 0 12px 38px rgb(28 41 40 / 12%);
+}
+.pdf-header { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.55rem; border-bottom: 1px solid #d9ddd5; }
+.pdf-series, .pdf-folio { margin: 0; color: #596562; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.08em; line-height: 1.35; text-transform: uppercase; }
+.pdf-series span, .pdf-folio span { padding-inline: 0.2rem; color: #a8afa9; }
+.pdf-folio { flex: 0 0 auto; color: #1f5148; }
+.pdf-intro { padding-top: 7mm; }
+.pdf-eyebrow { margin: 0 0 0.45rem; color: #1f5148; font-size: 7.5pt; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; }
+.pdf-intro h1 { max-width: 175mm; margin: 0 0 0.65rem; font-family: Georgia, "Times New Roman", serif; font-size: 25pt; font-weight: 500; letter-spacing: -0.035em; line-height: 1.08; }
+.pdf-intro > p:not(.pdf-eyebrow), .pdf-section-intro > p:not(.pdf-eyebrow) { max-width: 175mm; margin: 0 0 0.75rem; color: #4c5955; font-size: 9pt; line-height: 1.45; }
+.pdf-status { display: inline-flex; align-items: center; gap: 0.45rem; width: fit-content; padding: 0.35rem 0.65rem; border: 1px solid #8eaaa0; border-radius: 99px; color: #163d37; font-size: 8pt; font-weight: 750; }
+.pdf-status > span { width: 0.48rem; aspect-ratio: 1; border-radius: 50%; background: #1f5148; }
+.pdf-status--subtle { margin-top: 0.15rem; }
+.pdf-figure { margin: 0; break-inside: avoid; page-break-inside: avoid; }
+.pdf-figure > a { display: block; width: fit-content; max-width: 100%; margin-inline: auto; }
+.pdf-figure img { display: block; width: auto; max-width: 100%; height: auto; margin-inline: auto; border: 1px solid #dedfd9; }
+.pdf-figure--summary { margin-top: 4mm; }
+.pdf-figure--summary img { max-width: 132mm; max-height: 153mm; }
+.pdf-figure--course { margin-top: 8mm; }
+.pdf-figure--course img { max-width: 174mm; max-height: 150mm; }
+.pdf-figure--badge { margin-top: 4mm; }
+.pdf-figure--badge img { max-width: 150mm; max-height: 128mm; }
+.pdf-figure figcaption { max-width: 175mm; margin: 0.6rem auto 0; color: #4c5955; font-size: 8pt; line-height: 1.4; }
+.pdf-figure figcaption strong { color: #1c2928; }
+.pdf-section-intro { padding-top: 8mm; }
+.pdf-section-intro h2 { max-width: 175mm; margin: 0 0 0.55rem; font-family: Georgia, "Times New Roman", serif; font-size: 21pt; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
+.pdf-section-intro h3 { max-width: 175mm; margin: 0 0 0.55rem; font-size: 12pt; font-weight: 750; line-height: 1.25; }
+.pdf-badge-intro h2 { font-size: 19pt; }
+.pdf-credential { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 0.7rem 1rem; margin: 1rem 0; padding: 0.8rem 0; border-top: 1px solid #d9ddd5; border-bottom: 1px solid #d9ddd5; }
+.pdf-credential div { min-width: 0; }
+.pdf-credential dt { margin-bottom: 0.2rem; color: #596562; font-size: 7pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.pdf-credential dd { margin: 0; color: #1c2928; font-size: 8.5pt; font-weight: 650; }
+.pdf-type { display: inline-block; padding: 0.25rem 0.5rem; border: 1px solid #d9c7a9; border-radius: 0.3rem; color: #805016; font-size: 7.5pt; font-weight: 800; }
+.pdf-claim-note { padding: 0.65rem 0.8rem; border-left: 2px solid #c78c3e; background: #fbf4e8; color: #634b2d !important; font-size: 8pt !important; }
+.pdf-web-reference { margin-top: auto; padding-top: 5mm; }
+.pdf-web-reference h3 { margin: 0 0 0.35rem; font-size: 10pt; }
+.pdf-web-reference > p:not(.pdf-eyebrow) { margin: 0 0 0.45rem; color: #4c5955; font-size: 8pt; }
+.pdf-url { display: block; color: #1f5148; font-size: 7.3pt; font-weight: 650; overflow-wrap: anywhere; text-decoration-thickness: 1px; text-underline-offset: 0.12em; }
+.pdf-page-footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: auto; padding-top: 0.7rem; border-top: 1px solid #d9ddd5; color: #596562; font-size: 7pt; }
+.pdf-sheet--summary .pdf-page-footer, .pdf-sheet--course .pdf-page-footer { margin-top: auto; }
+
+@media (max-width: 760px) {
+  .pdf-toolbar { align-items: flex-start; flex-direction: column; }
+  .pdf-toolbar p { text-align: left; }
+  .pdf-sheet { width: min(210mm, 100%); min-height: auto; padding: clamp(1rem, 4vw, 2rem); }
+  .pdf-header { align-items: flex-start; }
+  .pdf-credential { grid-template-columns: 1fr; }
+}
+
+@page { size: A4 portrait; margin: 14mm; }
+
+@media print {
+  html, body { width: auto; min-width: 0; margin: 0; background: #fff; }
+  body.pdf-body { color: #1c2928; font-size: 9pt; }
+  .pdf-toolbar, .skip-link { display: none !important; }
+  .pdf-document { display: block; padding: 0; }
+  .pdf-sheet {
+    width: auto;
+    min-height: 269mm;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+    break-after: page;
+    page-break-after: always;
+  }
+  .pdf-sheet:last-child { break-after: auto; page-break-after: auto; }
+  .pdf-figure, .pdf-section-intro, .pdf-web-reference { break-inside: avoid; page-break-inside: avoid; }
+  .pdf-page-footer { margin-top: auto; }
+  .pdf-url { color: #1f5148; }
+  a { color: #1f5148; }
+}
