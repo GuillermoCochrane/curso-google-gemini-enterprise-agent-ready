@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarjeta social · Índice general GEAR</title>
+  <style>
+    :root {
+      --paper: #f6f5f1;
+      --surface: #fffefa;
+      --ink: #1c2928;
+      --muted: #596562;
+      --line: #d9ddd5;
+      --forest: #1f5148;
+      --forest-dark: #163d37;
+      --forest-pale: #e1eee8;
+      --font-body: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-display: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body { min-height: 100%; margin: 0; }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* El lienzo conserva estas dimensiones exactas en todas las ventanas. */
+    .social-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(360px, 0.72fr);
+      align-items: center;
+      gap: 32px;
+      width: 1200px;
+      height: 630px;
+      padding: 64px 76px 88px;
+      background: var(--paper);
+      isolation: isolate;
+    }
+
+    .social-card::before {
+      position: absolute;
+      z-index: -1;
+      inset: 22px;
+      border: 1px solid var(--line);
+      content: "";
+    }
+
+    .social-card__copy {
+      position: relative;
+      z-index: 1;
+      align-self: center;
+      padding-bottom: 8px;
+    }
+
+    .social-card__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 42px;
+      color: var(--forest);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: 0.16em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    .social-card__eyebrow::before {
+      width: 34px;
+      height: 2px;
+      background: var(--forest);
+      content: "";
+    }
+
+    .social-card__title {
+      max-width: 620px;
+      margin: 0;
+      color: var(--forest-dark);
+      font-family: var(--font-display);
+      font-size: 76px;
+      font-weight: 500;
+      letter-spacing: -0.055em;
+      line-height: 1.04;
+    }
+
+    .social-card__description {
+      max-width: 560px;
+      margin: 24px 0 0;
+      color: var(--muted);
+      font-size: 23px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.5;
+    }
+
+    .social-card__visual {
+      display: grid;
+      width: 100%;
+      place-items: center;
+    }
+
+    .route-network {
+      display: block;
+      width: 392px;
+      height: 392px;
+      overflow: visible;
+    }
+
+    .social-card__footer {
+      position: absolute;
+      right: 76px;
+      bottom: 48px;
+      left: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 28px;
+      padding-top: 17px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.15em;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+
+    .social-card__footer span:first-child { color: var(--forest); }
+  </style>
+</head>
+<body>
+  <main class="social-card social-card--index" id="social-card">
+    <section class="social-card__copy" aria-labelledby="card-title">
+      <!-- Cambiar esta identificación y los textos para cada tarjeta del dossier. -->
+      <p class="social-card__eyebrow">GOOGLE GEMINI ENTERPRISE AGENT READY</p>
+      <h1 class="social-card__title" id="card-title">Dossier GEAR</h1>
+      <p class="social-card__description">Cuatro rutas formativas, documentadas en un solo recorrido.</p>
+    </section>
+
+    <div class="social-card__visual">
+      <!-- Sustituir solo este grupo SVG por el motivo geométrico de cada ruta. -->
+      <svg class="route-network" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="200" cy="200" r="176" fill="none" stroke="#d9ddd5" stroke-width="1.5" />
+        <circle cx="200" cy="200" r="132" fill="#e1eee8" opacity=".64" />
+
+        <g fill="none" stroke="#1f5148" stroke-linecap="round" stroke-width="2">
+          <path d="M115 115 169 169" />
+          <path d="m285 115-54 54" />
+          <path d="m115 285 54-54" />
+          <path d="m285 285-54-54" />
+        </g>
+
+        <g fill="#fffefa" stroke="#1f5148" stroke-width="2">
+          <circle cx="102" cy="102" r="35" />
+          <circle cx="298" cy="102" r="35" />
+          <circle cx="102" cy="298" r="35" />
+          <circle cx="298" cy="298" r="35" />
+        </g>
+
+        <g fill="#1f5148" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">
+          <text x="102" y="107">01</text>
+          <text x="298" y="107">02</text>
+          <text x="102" y="303">03</text>
+          <text x="298" y="303">04</text>
+        </g>
+
+        <circle cx="200" cy="200" r="60" fill="#1f5148" />
+        <circle cx="200" cy="200" r="49" fill="none" stroke="#fffefa" stroke-opacity=".45" />
+        <text x="200" y="217" fill="#fffefa" font-family="Georgia, 'Times New Roman', serif" font-size="52" text-anchor="middle">G</text>
+      </svg>
+    </div>
+
+    <footer class="social-card__footer">
+      <!-- Cambiar el identificador secundario en las cuatro variantes de ruta. -->
+      <span>ÍNDICE GENERAL</span>
+      <span>Dossier documental · GEAR</span>
+    </footer>
+  </main>
+</body>
+</html>
