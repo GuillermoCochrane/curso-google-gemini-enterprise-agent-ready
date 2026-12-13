@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarjeta social · Ruta 04 GEAR</title>
+  <style>
+    :root {
+      --paper: #f6f5f1;
+      --surface: #fffefa;
+      --surface-soft: #eeede7;
+      --ink: #1c2928;
+      --muted: #596562;
+      --line: #d9ddd5;
+      --forest: #1f5148;
+      --forest-dark: #163d37;
+      --forest-pale: #e1eee8;
+      --forest-mid: #c6dbd1;
+      --font-body: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-display: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body { min-height: 100%; margin: 0; }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Mantiene el mismo lienzo y marco de las tarjetas de la colección. */
+    .social-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(360px, 0.72fr);
+      align-items: center;
+      gap: 32px;
+      width: 1200px;
+      height: 630px;
+      padding: 64px 76px 88px;
+      background: var(--paper);
+      isolation: isolate;
+    }
+
+    .social-card::before {
+      position: absolute;
+      z-index: -1;
+      inset: 22px;
+      border: 1px solid var(--line);
+      content: "";
+    }
+
+    .social-card__copy {
+      position: relative;
+      z-index: 1;
+      align-self: center;
+      padding-bottom: 8px;
+    }
+
+    .social-card__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 34px;
+      color: var(--forest);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: 0.16em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    .social-card__eyebrow::before {
+      width: 34px;
+      height: 2px;
+      background: var(--forest);
+      content: "";
+    }
+
+    .social-card__title {
+      max-width: 640px;
+      margin: 0;
+      color: var(--forest-dark);
+      font-family: var(--font-display);
+      font-size: 60px;
+      font-weight: 500;
+      letter-spacing: -0.05em;
+      line-height: 1.06;
+    }
+
+    .social-card__description {
+      max-width: 560px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 19px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.5;
+    }
+
+    .social-card__visual {
+      display: grid;
+      width: 100%;
+      place-items: center;
+    }
+
+    .enterprise-network {
+      display: block;
+      width: 392px;
+      height: 392px;
+      overflow: visible;
+    }
+
+    .social-card__footer {
+      position: absolute;
+      right: 76px;
+      bottom: 48px;
+      left: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 28px;
+      padding-top: 17px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.15em;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+
+    .social-card__footer span:first-child { color: var(--forest); }
+  </style>
+</head>
+<body>
+  <main class="social-card social-card--ruta-04" id="social-card">
+    <section class="social-card__copy" aria-labelledby="card-title">
+      <p class="social-card__eyebrow">GOOGLE GEMINI ENTERPRISE AGENT READY</p>
+      <h1 class="social-card__title" id="card-title">Escala agentes en toda<br>la empresa</h1>
+      <p class="social-card__description">Adopción de agentes en distintas áreas, flujos de trabajo multiagente y supervisión humana.</p>
+    </section>
+
+    <div class="social-card__visual">
+      <!-- Red distribuida: varios núcleos organizativos conectados a escala empresarial. -->
+      <svg class="enterprise-network" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Vínculos entre áreas: una malla compartida, sin un único punto de origen. -->
+        <g fill="none" stroke="#1f5148" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M102 112 C157 70 243 70 298 112" stroke-width="2.2" />
+          <path d="M102 112 C112 190 151 250 200 292" stroke-width="2.2" />
+          <path d="M298 112 C288 190 249 250 200 292" stroke-width="2.2" />
+          <path d="M102 112 Q200 210 298 112" stroke="#c6dbd1" stroke-width="1.5" stroke-dasharray="4 8" />
+        </g>
+
+        <!-- Cada área agrupa agentes y servicios propios. -->
+        <g fill="#e1eee8" opacity=".76">
+          <circle cx="102" cy="112" r="58" />
+          <circle cx="298" cy="112" r="58" />
+          <circle cx="200" cy="292" r="58" />
+        </g>
+        <g fill="none" stroke="#d9ddd5" stroke-width="1.4">
+          <circle cx="102" cy="112" r="58" />
+          <circle cx="298" cy="112" r="58" />
+          <circle cx="200" cy="292" r="58" />
+        </g>
+
+        <!-- Satélites de cada área: varios puntos de servicio alrededor de cada núcleo. -->
+        <g fill="none" stroke="#1f5148" stroke-linecap="round" stroke-width="1.8">
+          <path d="M102 112 53 76 M102 112 48 151 M102 112 145 61" />
+          <path d="M298 112 347 76 M298 112 352 151 M298 112 255 61" />
+          <path d="M200 292 153 350 M200 292 247 350 M200 292 200 366" />
+        </g>
+
+        <!-- Núcleos equivalentes para representar la distribución empresarial. -->
+        <g fill="#fffefa" stroke="#1f5148" stroke-width="2">
+          <circle cx="53" cy="76" r="10" />
+          <circle cx="48" cy="151" r="8" />
+          <circle cx="145" cy="61" r="8" />
+          <circle cx="347" cy="76" r="10" />
+          <circle cx="352" cy="151" r="8" />
+          <circle cx="255" cy="61" r="8" />
+          <circle cx="153" cy="350" r="9" />
+          <circle cx="247" cy="350" r="9" />
+          <circle cx="200" cy="366" r="7" />
+        </g>
+
+        <g>
+          <circle cx="102" cy="112" r="29" fill="#163d37" />
+          <circle cx="102" cy="112" r="18" fill="none" stroke="#fffefa" stroke-opacity=".55" stroke-width="1.4" />
+          <circle cx="102" cy="112" r="5" fill="#fffefa" />
+
+          <circle cx="298" cy="112" r="29" fill="#163d37" />
+          <circle cx="298" cy="112" r="18" fill="none" stroke="#fffefa" stroke-opacity=".55" stroke-width="1.4" />
+          <circle cx="298" cy="112" r="5" fill="#fffefa" />
+
+          <circle cx="200" cy="292" r="29" fill="#163d37" />
+          <circle cx="200" cy="292" r="18" fill="none" stroke="#fffefa" stroke-opacity=".55" stroke-width="1.4" />
+          <circle cx="200" cy="292" r="5" fill="#fffefa" />
+        </g>
+
+        <!-- Intercambios entre áreas sobre la malla. -->
+        <g fill="#fffefa" stroke="#1f5148" stroke-width="1.8">
+          <circle cx="200" cy="91" r="5" />
+          <circle cx="151" cy="202" r="5" />
+          <circle cx="249" cy="202" r="5" />
+        </g>
+      </svg>
+    </div>
+
+    <footer class="social-card__footer">
+      <span>RUTA 04</span>
+      <span>Dossier documental · GEAR</span>
+    </footer>
+  </main>
+</body>
+</html>
