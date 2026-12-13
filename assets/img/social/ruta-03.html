@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarjeta social · Ruta 03 GEAR</title>
+  <style>
+    :root {
+      --paper: #f6f5f1;
+      --surface: #fffefa;
+      --surface-soft: #eeede7;
+      --ink: #1c2928;
+      --muted: #596562;
+      --line: #d9ddd5;
+      --forest: #1f5148;
+      --forest-dark: #163d37;
+      --forest-pale: #e1eee8;
+      --font-body: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-display: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body { min-height: 100%; margin: 0; }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Mantiene el mismo lienzo y marco de las tarjetas de la colección. */
+    .social-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(360px, 0.72fr);
+      align-items: center;
+      gap: 32px;
+      width: 1200px;
+      height: 630px;
+      padding: 64px 76px 88px;
+      background: var(--paper);
+      isolation: isolate;
+    }
+
+    .social-card::before {
+      position: absolute;
+      z-index: -1;
+      inset: 22px;
+      border: 1px solid var(--line);
+      content: "";
+    }
+
+    .social-card__copy {
+      position: relative;
+      z-index: 1;
+      align-self: center;
+      padding-bottom: 8px;
+    }
+
+    .social-card__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 34px;
+      color: var(--forest);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: 0.16em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    .social-card__eyebrow::before {
+      width: 34px;
+      height: 2px;
+      background: var(--forest);
+      content: "";
+    }
+
+    .social-card__title {
+      max-width: 640px;
+      margin: 0;
+      color: var(--forest-dark);
+      font-family: var(--font-display);
+      font-size: 60px;
+      font-weight: 500;
+      letter-spacing: -0.05em;
+      line-height: 1.06;
+    }
+
+    .social-card__description {
+      max-width: 560px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 19px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.5;
+    }
+
+    .social-card__visual {
+      display: grid;
+      width: 100%;
+      place-items: center;
+    }
+
+    .production-stack {
+      display: block;
+      width: 392px;
+      height: 392px;
+      overflow: visible;
+    }
+
+    .social-card__footer {
+      position: absolute;
+      right: 76px;
+      bottom: 48px;
+      left: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 28px;
+      padding-top: 17px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.15em;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+
+    .social-card__footer span:first-child { color: var(--forest); }
+  </style>
+</head>
+<body>
+  <main class="social-card social-card--ruta-03" id="social-card">
+    <section class="social-card__copy" aria-labelledby="card-title">
+      <p class="social-card__eyebrow">GOOGLE GEMINI ENTERPRISE AGENT READY</p>
+      <h1 class="social-card__title" id="card-title">Implementa agentes<br>listos para producción</h1>
+      <p class="social-card__description">Despliegue con ADK, Vertex AI Agent Engine y Cloud Run; gestión de memoria y arquitecturas multiagente.</p>
+    </section>
+
+    <div class="social-card__visual">
+      <!-- Infraestructura por capas: arquitectura de agentes sobre una plataforma de producción. -->
+      <svg class="production-stack" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g stroke-linejoin="round">
+          <!-- Plataforma inferior y sus capas de infraestructura. -->
+          <path d="M200 220 350 300 200 380 50 300Z" fill="#e1eee8" stroke="#d9ddd5" stroke-width="1.5" />
+          <path d="M50 300 200 380 200 397 50 317Z" fill="#d6e6de" stroke="#d9ddd5" stroke-width="1.2" />
+          <path d="M200 380 350 300 350 317 200 397Z" fill="#c6dbd1" stroke="#d9ddd5" stroke-width="1.2" />
+
+          <!-- La plataforma superior representa el entorno de ejecución. -->
+          <path d="M200 62 316 126 200 190 84 126Z" fill="#fffefa" stroke="#1f5148" stroke-width="2" />
+          <path d="M84 126 200 190 200 210 84 146Z" fill="#e1eee8" stroke="#1f5148" stroke-width="1.5" />
+          <path d="M200 190 316 126 316 146 200 210Z" fill="#d6e6de" stroke="#1f5148" stroke-width="1.5" />
+        </g>
+
+        <!-- Vínculos verticales entre el entorno de agentes y la infraestructura. -->
+        <g fill="none" stroke="#1f5148" stroke-linecap="round" stroke-width="2">
+          <path d="M116 148 116 246 83 264" />
+          <path d="M284 148 284 246 317 264" />
+          <path d="M200 206 200 280" />
+        </g>
+
+        <!-- Arquitectura multiagente sobre el plano superior. -->
+        <g fill="none" stroke="#1f5148" stroke-linecap="round" stroke-width="2">
+          <path d="M151 126 200 99 249 126" />
+          <path d="M151 126 200 153 249 126" />
+        </g>
+        <g stroke="#1f5148" stroke-width="2">
+          <circle cx="151" cy="126" r="15" fill="#fffefa" />
+          <circle cx="249" cy="126" r="15" fill="#fffefa" />
+          <circle cx="200" cy="99" r="15" fill="#fffefa" />
+          <circle cx="200" cy="153" r="19" fill="#163d37" />
+        </g>
+        <circle cx="200" cy="153" r="6" fill="#fffefa" />
+
+        <!-- Puntos de integración y estado sobre la plataforma. -->
+        <g fill="#fffefa" stroke="#1f5148" stroke-width="2">
+          <circle cx="116" cy="148" r="5" />
+          <circle cx="284" cy="148" r="5" />
+          <circle cx="200" cy="210" r="5" />
+          <circle cx="83" cy="264" r="6" />
+          <circle cx="200" cy="280" r="6" />
+          <circle cx="317" cy="264" r="6" />
+        </g>
+
+        <!-- Tres niveles discretos en la cara frontal de la plataforma. -->
+        <g fill="none" stroke="#1f5148" stroke-linecap="round" stroke-width="2" opacity=".72">
+          <path d="m157 300 43 23 43-23" />
+          <path d="m157 315 43 23 43-23" />
+          <path d="m157 330 43 23 43-23" />
+        </g>
+      </svg>
+    </div>
+
+    <footer class="social-card__footer">
+      <span>RUTA 03</span>
+      <span>Dossier documental · GEAR</span>
+    </footer>
+  </main>
+</body>
+</html>
