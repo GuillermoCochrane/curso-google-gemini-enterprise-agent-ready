@@ -21,15 +21,31 @@
     </div>
   </header>
 
-  <nav class="section-nav" aria-label="Navegación de esta página">
-    <div class="container section-nav-inner">
-      <a href="#resumen">Resumen</a>
-      <a href="#cursos">Cursos</a>
-      <a href="#insignias">Insignias</a>
-      <a href="#lectura">Lectura de evidencias</a>
-      <a href="#procedencia">Procedencia</a>
+  <div class="section-nav">
+    <div class="container section-nav-layout">
+      <nav class="section-nav-local" aria-label="Secciones del informe">
+        <div class="section-nav-inner">
+          <a href="#resumen">Resumen</a>
+          <a href="#cursos">Cursos</a>
+          <a href="#insignias">Insignias</a>
+          <a href="#lectura">Lectura de evidencias</a>
+          <a href="#procedencia">Procedencia</a>
+        </div>
+      </nav>
+      <nav class="global-nav" aria-label="Navegación global">
+        <details class="route-switcher">
+          <summary aria-label="Menú de navegación"><span class="route-menu-icon route-menu-icon-closed" aria-hidden="true">☰</span><span class="route-menu-icon route-menu-icon-open" aria-hidden="true">×</span></summary>
+          <div class="route-menu">
+            <a class="route-menu-home" href="../../">Índice general</a>
+            <a href="../01-Introduccion-GEAR/">01 · Introducción de GEAR a los agentes</a>
+            <a href="../02-Desarrolla-agentes-ADK/">02 · Desarrolla agentes con ADK</a>
+            <a href="../03-Implementa-agentes-produccion/" aria-current="page">03 · Implementa agentes listos para producción</a>
+            <a href="../04-Escala-agentes-empresa/">04 · Escala agentes en toda la empresa</a>
+          </div>
+        </details>
+      </nav>
     </div>
-  </nav>
+  </div>
 
   <main id="contenido" class="container route-main">
     <section class="route-hero" aria-labelledby="page-title">
