@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarjeta social · Ruta 01 GEAR</title>
+  <style>
+    :root {
+      --paper: #f6f5f1;
+      --surface: #fffefa;
+      --surface-soft: #eeede7;
+      --ink: #1c2928;
+      --muted: #596562;
+      --line: #d9ddd5;
+      --forest: #1f5148;
+      --forest-dark: #163d37;
+      --forest-pale: #e1eee8;
+      --font-body: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-display: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body { min-height: 100%; margin: 0; }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Mantiene el mismo lienzo y marco que la tarjeta del índice. */
+    .social-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(360px, 0.72fr);
+      align-items: center;
+      gap: 32px;
+      width: 1200px;
+      height: 630px;
+      padding: 64px 76px 88px;
+      background: var(--paper);
+      isolation: isolate;
+    }
+
+    .social-card::before {
+      position: absolute;
+      z-index: -1;
+      inset: 22px;
+      border: 1px solid var(--line);
+      content: "";
+    }
+
+    .social-card__copy {
+      position: relative;
+      z-index: 1;
+      align-self: center;
+      padding-bottom: 8px;
+    }
+
+    .social-card__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 34px;
+      color: var(--forest);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: 0.16em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    .social-card__eyebrow::before {
+      width: 34px;
+      height: 2px;
+      background: var(--forest);
+      content: "";
+    }
+
+    .social-card__title {
+      max-width: 620px;
+      margin: 0;
+      color: var(--forest-dark);
+      font-family: var(--font-display);
+      font-size: 66px;
+      font-weight: 500;
+      letter-spacing: -0.05em;
+      line-height: 1.06;
+    }
+
+    .social-card__description {
+      max-width: 560px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.5;
+    }
+
+    .social-card__visual {
+      display: grid;
+      width: 100%;
+      place-items: center;
+    }
+
+    .route-network {
+      display: block;
+      width: 392px;
+      height: 392px;
+      overflow: visible;
+    }
+
+    .social-card__footer {
+      position: absolute;
+      right: 76px;
+      bottom: 48px;
+      left: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 28px;
+      padding-top: 17px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.15em;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+
+    .social-card__footer span:first-child { color: var(--forest); }
+  </style>
+</head>
+<body>
+  <main class="social-card social-card--ruta-01" id="social-card">
+    <section class="social-card__copy" aria-labelledby="card-title">
+      <p class="social-card__eyebrow">GOOGLE GEMINI ENTERPRISE AGENT READY</p>
+      <h1 class="social-card__title" id="card-title">Introducción a los agentes</h1>
+      <p class="social-card__description">Fundamentos, aplicaciones empresariales y primeras experiencias con Gemini Enterprise y el ecosistema de agentes de Google.</p>
+    </section>
+
+    <div class="social-card__visual">
+      <!-- Motivo de exploración conceptual: origen destacado y conexiones progresivas. -->
+      <svg class="route-network route-network--origin" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M76 219 C103 219 119 202 143 180 C166 158 190 155 221 140 C251 126 269 103 316 81" stroke="#1f5148" stroke-width="2" />
+          <path d="M143 180 C166 198 180 228 218 244 C246 256 273 253 320 280" stroke="#1f5148" stroke-width="2" />
+          <path d="M221 140 C222 111 232 83 256 54" stroke="#1f5148" stroke-width="1.7" />
+          <path d="M218 244 C202 278 207 316 238 348" stroke="#1f5148" stroke-width="1.7" />
+          <path d="M143 180 C125 151 107 132 77 115" stroke="#d9ddd5" stroke-width="1.7" />
+        </g>
+
+        <circle cx="76" cy="219" r="42" fill="none" stroke="#d9ddd5" stroke-width="1.5" />
+        <circle cx="76" cy="219" r="27" fill="#163d37" />
+        <circle cx="76" cy="219" r="7" fill="#fffefa" />
+
+        <g fill="#fffefa" stroke="#1f5148" stroke-width="2">
+          <circle cx="143" cy="180" r="10" />
+          <circle cx="221" cy="140" r="8" />
+          <circle cx="316" cy="81" r="13" />
+          <circle cx="256" cy="54" r="7" />
+          <circle cx="218" cy="244" r="10" />
+          <circle cx="320" cy="280" r="12" />
+          <circle cx="238" cy="348" r="8" />
+        </g>
+
+        <circle cx="77" cy="115" r="5" fill="#1f5148" />
+        <circle cx="346" cy="166" r="4" fill="#d9ddd5" />
+        <circle cx="124" cy="319" r="4" fill="#d9ddd5" />
+      </svg>
+    </div>
+
+    <footer class="social-card__footer">
+      <span>RUTA 01</span>
+      <span>Dossier documental · GEAR</span>
+    </footer>
+  </main>
+</body>
+</html>
